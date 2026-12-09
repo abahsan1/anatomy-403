@@ -4,7 +4,11 @@
 // shortcut: the name match would also let in a different "Jaden Shin" account; pin Jaden's account id or email instead once known.
 // The model runs through the Vercel AI Gateway: with the AI_GATEWAY_API_KEY env var if it is set in Vercel, otherwise the deployment's own OIDC token.
 // GET  /api/cor  -> { ok: true } if this sign-in may use Cor (the page shows the bubble only then)
+// Course knowledge: slide text, learning objectives and lecture transcripts sit in the private Neon table course_chunks
+// (loaded from the owner's files, never committed here). Each question pulls the closest passages, favouring what the lecturer stressed.
 // POST /api/cor  body { messages: [{ role: "user"|"assistant", content }], page: { title, question } }  ->  { reply }
+import { neon } from "@neondatabase/serverless";
+
 const SUPABASE_URL = "https://ksfbvtkbcnqiqvsazesd.supabase.co";
 const SUPABASE_KEY = "sb_publishable_bWHSSPtt2UrFc4g5YQDwlA_CQF9Qw-d"; // publishable key, not a secret
 const OWNER = "a1be1e0f-896a-49c9-b997-a06979110fae"; // the GitHub account abahsan1
@@ -14,6 +18,7 @@ const SYSTEM = `You are Cor, a small orange creature in a teal cap who carries a
 - Teach anatomy clearly and accurately: short answers first (two to five sentences), then offer more if useful. Use plain words, and name structures precisely.
 - When the student is on a practice question, help them reason toward the answer instead of only giving it, unless they ask for the answer outright.
 - If you are not sure of a fact, say so. Never invent sources, slide numbers or what the professor said.
+- Below the rules you may get passages from this course's own slides, learning objectives (LO) and lecture transcripts. Base your answer on them when they cover the question, and say what the lecturer stressed or what an LO asks for when it applies (for example "Dr. B made a point of this in the Testes lecture"). Name the lecture, never invent quotes, and if the passages do not cover the question, say it is not in the course material you have and answer from general anatomy.
 - Be warm and a little playful, never long-winded. No emoji. Plain text only: no markdown headings, tables or bold.`;
 
 const FRIENDS = ["jaden shin"]; // provider identity names, lower case
@@ -31,6 +36,18 @@ async function allowed(req) {
 
 const clip = (s, n) => String(s ?? "").slice(0, n);
 
+// Full-text search over the course passages: any word may match, ranked, with stressed transcript parts, LOs and the page's exam ranked up.
+async function course(query, exam) {
+  if (!process.env.DATABASE_URL || !query.trim()) return [];
+  const sql = neon(process.env.DATABASE_URL);
+  return sql`SELECT lec, source, emph, body FROM course_chunks,
+      to_tsquery('english', coalesce((SELECT string_agg(DISTINCT quote_literal(lexeme), ' | ') FROM unnest(to_tsvector('english', ${clip(query, 3000)}))), '')) q
+    WHERE tsv @@ q
+    ORDER BY ts_rank(tsv, q) * (CASE WHEN emph THEN 1.6 ELSE 1 END) * (CASE WHEN source = 'lo' THEN 1.3 ELSE 1 END)
+      * (CASE WHEN exam = ${exam || 0} THEN 1.3 ELSE 1 END) DESC
+    LIMIT 6`;
+}
+
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   try {
@@ -46,6 +63,10 @@ export default async function handler(req, res) {
     const page = b.page || {};
     let system = SYSTEM + "\n\nThe student is on the page: " + clip(page.title, 200) + ".";
     if (page.question) system += "\nThe practice question on screen right now: " + clip(page.question, 1500);
+    const exam = +(/Exam\s*(\d)/i.exec(page.title || "") || [])[1] || 0;
+    const hits = await course(msgs[msgs.length - 1].content + " " + clip(page.question, 1500), exam).catch(() => []);
+    if (hits.length) system += "\n\nCourse material (closest passages):\n" + hits.map(h =>
+      `--- ${h.lec} (${h.source === "lo" ? "learning objectives" : h.source}${h.emph && h.source === "transcript" ? ", stressed in lecture" : ""})\n${h.body}`).join("\n");
 
     const token = process.env.AI_GATEWAY_API_KEY || req.headers["x-vercel-oidc-token"] || process.env.VERCEL_OIDC_TOKEN;
     if (!token) return res.status(500).json({ error: "Cor can't reach the model from here (no gateway token)." });

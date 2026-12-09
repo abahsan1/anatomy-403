@@ -25,14 +25,18 @@
 .cor-m.u{align-self:flex-end;background:var(--x-primary,#5B2FD0);color:#fff;border-bottom-right-radius:6px}
 .cor-m.a{align-self:flex-start;background:var(--x-surface-2,#272442);border-bottom-left-radius:6px}
 .cor-m.err{align-self:flex-start;background:var(--x-bad-wash,rgba(240,82,92,.15));color:var(--x-bad-ink,#FF8F96)}
-.cor-m.wait{color:var(--x-muted,#ABA6C7)}
+.cor-m.wait{display:flex;gap:5px;align-items:center;padding:14px 16px}
+.cor-m.wait i{width:7px;height:7px;border-radius:50%;background:var(--x-accent,#A88BFF);animation:cor-dot 1.1s cubic-bezier(.16,1,.3,1) infinite}
+.cor-m.wait i:nth-child(2){animation-delay:.15s}.cor-m.wait i:nth-child(3){animation-delay:.3s}
+.cor-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@keyframes cor-dot{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-5px);opacity:1}}
 .cor-hi{margin:auto 0 0;color:var(--x-muted,#ABA6C7);font-size:.92rem;line-height:1.45}
 .cor-form{display:flex;gap:8px;align-items:flex-end;padding:12px;border-top:1px solid var(--x-line,rgba(255,255,255,.07))}
 .cor-form textarea{flex:1;min-height:44px;max-height:120px;resize:none;padding:11px 14px;border-radius:14px;border:2px solid transparent;background:var(--x-surface-2,#272442);color:inherit;font:500 .95rem/1.35 var(--x-font,system-ui)}
 .cor-form textarea:focus{outline:none;border-color:var(--x-primary,#5B2FD0)}
 .cor-form button{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--x-primary,#5B2FD0);color:#fff;font:600 .95rem var(--x-font,system-ui);cursor:pointer}
 .cor-form button:disabled{opacity:.5;cursor:default}
-@media (prefers-reduced-motion: reduce){#cor-btn{transition:none}}`;
+@media (prefers-reduced-motion: reduce){#cor-btn{transition:none}.cor-m.wait i{animation:none;opacity:.8}}`;
   document.head.appendChild(css);
 
   const btn = document.createElement("button");
@@ -95,7 +99,7 @@
     if (!text || busy) return;
     busy = true; send.disabled = true; ta.value = ""; ta.style.height = "";
     msgs.push({ role: "user", content: text }); render();
-    const wait = bubble("a wait", "Cor is thinking…"); log.scrollTop = log.scrollHeight;
+    const wait = bubble("a wait", ""); wait.innerHTML = '<span class="cor-sr">Cor is thinking</span><i></i><i></i><i></i>'; wait.setAttribute("role", "status"); log.scrollTop = log.scrollHeight;
     try {
       const r = await fetch("/api/cor", { method: "POST", cache: "no-store",
         headers: { "content-type": "application/json", authorization: "Bearer " + await token() },
