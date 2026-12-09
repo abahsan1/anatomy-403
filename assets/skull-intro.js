@@ -1,12 +1,11 @@
 // Homepage intro: a 3D skull on a black stage. The count shows the model loading; scrolling opens the jaw,
 // the camera moves into the mouth and the stage fades to the site underneath (the intro overlaps the hero by one screen).
 // Model: "Human Skull" by CDmir, CC0, opengameart.org/content/human-skull-0 (jaw split off and hinged at the condyles).
-// Shown once per browser session; skipped under reduced motion or if WebGL / the module fails.
+// Plays on every load and reload (the page starts at the top); skipped under reduced motion or if WebGL / the module fails.
 const intro = document.getElementById("skull-intro");
-if (!intro) throw 0; // already removed (seen this session)
-const done = () => { intro.remove(); try { sessionStorage.setItem("a403-skull", "1"); } catch (e) {} };
-let seen = false; try { seen = sessionStorage.getItem("a403-skull") === "1"; } catch (e) {}
-if (!intro) {} else if (seen || matchMedia("(prefers-reduced-motion: reduce)").matches) intro.remove(); else start().catch(() => intro.remove());
+if (!intro) throw 0; // already removed (reduced motion)
+const done = () => intro.remove();
+if (!intro) {} else if (matchMedia("(prefers-reduced-motion: reduce)").matches) intro.remove(); else start().catch(() => intro.remove());
 
 async function start() {
   const THREE = await import("https://esm.sh/three@0.160.0");

@@ -241,7 +241,7 @@ body{background:var(--d-page);background-attachment:fixed;font-family:var(--d-fo
   </div>
 </div>
 <noscript><style>.skull-intro{display:none}</style></noscript>
-<script>try{if(sessionStorage.getItem("a403-skull")==="1"||matchMedia("(prefers-reduced-motion: reduce)").matches)document.getElementById("skull-intro").remove()}catch(e){}</script>
+<script>try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)document.getElementById("skull-intro").remove();else{history.scrollRestoration="manual";scrollTo(0,0)}}catch(e){}</script>
 <script type="module" src="/assets/skull-intro.js"></script>
 <div class="frame">
 <nav class="nav" aria-label="Main">
