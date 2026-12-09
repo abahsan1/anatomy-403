@@ -1,43 +1,47 @@
-/* Anatomy 403 shared theme: glass on black, no orbs (branch glass-no-orbs).
- * A black page; cards, panels and the question stage are frosted glass; purple-tinted glass buttons, hot pink progress, Jost type.
- * One dark palette for every color-scheme setting. */
-@import url("https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700;800&display=swap");
+/* Anatomy 403 shared theme: black and purple, set to the portfolio v2 rules.
+ * Near-black page, off-white ink, ONE purple for actions, the current choice and progress (no pink, cyan or rainbow);
+ * Clash Display for headings and big numbers, Satoshi for everything else; hairlines and space instead of glass, glows and shadows;
+ * pills for actions; one easing. Other colour only for meaning: right (green), wrong (red), flagged (ochre).
+ * The old token names stay so every page keeps working; the old bright accents all point at the one purple. */
+@import url("https://api.fontshare.com/v2/css?f[]=clash-display@500,600&f[]=satoshi@400,500,700&display=swap");
 
 :root,:root[data-theme="light"],:root[data-theme="dark"]{
   color-scheme:dark;
-  --x-bg:#000000; --x-surface:rgba(255,255,255,.055); --x-surface-2:rgba(255,255,255,.09); --x-ink:#FFFFFF; --x-muted:#C4BAE2; --x-line:rgba(255,255,255,.14);
-  --x-stage:#170B33; --x-stage-2:rgba(255,255,255,.08); --x-stage-3:rgba(255,255,255,.15); --x-stage-ink:#FFFFFF; --x-stage-muted:#C7B6EC; --x-stage-line:rgba(255,255,255,.3);
-  --x-violet:#A855FF; --x-pink:#FF3DB8; --x-blue:#3D7BFF; --x-cyan:#00D4FF; --x-teal:#2CD4C2; --x-coral:#FF8A5C; --x-green:#2BD49A; --x-red:#FF5A75; --x-yellow:#FFC23D;
-  --x-good-wash:rgba(43,212,154,.16); --x-bad-wash:rgba(255,90,117,.16); --x-flag-wash:rgba(255,194,61,.14);
-  --x-good-ink:#7EF0C4; --x-bad-ink:#FFA3B3;
-  --x-progress:#FF3DB8;
-  --x-primary:rgba(139,44,245,.30); --x-primary-hover:rgba(139,44,245,.42); --x-primary-on:rgba(139,44,245,.48);
-  --x-primary-edge:rgba(196,150,255,.45); --x-primary-solid:#8B2CF5;
-  --x-glass:blur(16px) saturate(170%);
-  --x-good-fill:#127A63;
-  --x-stage-fill:rgba(255,255,255,.06);
-  --x-page:#000000;
-  --x-panel:blur(28px) saturate(150%); --x-panel-shine:inset 0 1px 0 rgba(255,255,255,.12);
-  --x-r-sm:12px; --x-r-md:16px; --x-r-lg:24px; --x-r-xl:30px; --x-r-btn:18px; --x-r-pill:999px;
-  --x-shadow:none; --x-shadow-sm:none;
-  --x-shadow-btn:inset 0 1px 0 rgba(255,255,255,.32),0 10px 24px -14px rgba(0,0,0,.55); --x-shadow-stage:none;
-  --x-font:"Jost", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --x-bg:#0A0A0B; --x-surface:#141416; --x-surface-2:#1C1C1F; --x-ink:#F3F2EE; --x-muted:#9D9D9A; --x-line:rgba(255,255,255,.09);
+  --x-stage:#141416; --x-stage-2:#1C1C1F; --x-stage-3:#25252A; --x-stage-ink:#F3F2EE; --x-stage-muted:#9D9D9A; --x-stage-line:rgba(255,255,255,.16);
+  --x-accent:#B69CFF;
+  --x-violet:#B69CFF; --x-pink:#B69CFF; --x-blue:#B69CFF; --x-cyan:#B69CFF; --x-teal:#B69CFF; --x-coral:#B69CFF;
+  --x-green:#4CC38A; --x-red:#F0727A; --x-yellow:#E8B84A;
+  --x-good-wash:rgba(76,195,138,.13); --x-bad-wash:rgba(240,114,122,.12); --x-flag-wash:rgba(232,184,74,.13);
+  --x-good-ink:#86E0B5; --x-bad-ink:#F7A6AC;
+  --x-progress:#8F66FF;
+  --x-primary:#7C4DFF; --x-primary-hover:#8C63FF; --x-primary-on:#7C4DFF; --x-primary-edge:#7C4DFF; --x-primary-solid:#7C4DFF;
+  --x-glass:none;
+  --x-good-fill:#7C4DFF;
+  --x-stage-fill:#141416;
+  --x-page:#0A0A0B;
+  --x-panel:none; --x-panel-shine:none;
+  --x-r-sm:10px; --x-r-md:14px; --x-r-lg:20px; --x-r-xl:20px; --x-r-btn:999px; --x-r-pill:999px;
+  --x-shadow:none; --x-shadow-sm:none; --x-shadow-btn:none; --x-shadow-stage:none;
+  --x-font:"Satoshi", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --x-display:"Clash Display", "Satoshi", ui-sans-serif, system-ui, sans-serif;
   --x-ease:cubic-bezier(0.16,1,0.3,1);
 }
 html{background:var(--x-bg)}
-html body{background:transparent}
+html body{background:transparent;-webkit-font-smoothing:antialiased}
+::selection{background:var(--x-primary);color:#fff}
 
-/* glass panels: frosted over the orbs, a light edge and a faint top highlight */
-.card,.past,.stage,.resume,.seg,.xback,.back{-webkit-backdrop-filter:var(--x-panel);backdrop-filter:var(--x-panel)}
-.card,.past{border:1px solid var(--x-line);box-shadow:var(--x-panel-shine)}
+/* panels: a hairline on black, no blur, no shine */
+.card,.past{border:1px solid var(--x-line);box-shadow:none}
 
 /* the back link and the progress bar the quiz pages share */
-.xback{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 10px;margin-bottom:14px;border-radius:var(--x-r-btn);background:var(--x-surface);border:1px solid var(--x-line);color:var(--x-ink);font:600 .9rem/1 var(--x-font);text-decoration:none;box-shadow:var(--x-shadow-sm);transition:transform .15s var(--x-ease)}
-.xback svg{width:16px;height:16px}
-.xback:hover{transform:translateX(-2px)}
-.xback:focus-visible{outline:3px solid var(--x-violet);outline-offset:2px}
+.xback{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px 0 12px;margin-bottom:16px;border-radius:999px;background:transparent;border:1px solid var(--x-line);color:var(--x-ink);font:500 .9rem/1 var(--x-font);text-decoration:none;transition:border-color .25s var(--x-ease)}
+.xback svg{width:16px;height:16px;transition:transform .25s var(--x-ease)}
+.xback:hover{border-color:var(--x-ink)}
+.xback:hover svg{transform:translateX(-3px)}
+.xback:focus-visible{outline:2px solid var(--x-ink);outline-offset:2px}
 .xbar{display:flex;align-items:center;gap:12px;margin:6px 0 16px}
-.xbar .track-bg{flex:1;height:12px;border-radius:var(--x-r-pill);background:var(--x-line);overflow:hidden}
-.xbar .track-bg i{display:block;height:100%;border-radius:inherit;background:var(--x-progress);transform-origin:left;transform:scaleX(var(--p,0));transition:transform .35s var(--x-ease)}
-.xbar span{font:700 .85rem/1 var(--x-font);color:var(--x-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-@media (prefers-reduced-motion: reduce){.xbar .track-bg i,.xback{transition:none}}
+.xbar .track-bg{flex:1;height:2px;background:var(--x-line);overflow:hidden}
+.xbar .track-bg i{display:block;height:100%;background:var(--x-progress);transform-origin:left;transform:scaleX(var(--p,0));transition:transform .7s var(--x-ease)}
+.xbar span{font:500 .85rem/1 var(--x-font);color:var(--x-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion: reduce){.xbar .track-bg i,.xback,.xback svg{transition:none}}
