@@ -1,0 +1,65 @@
+// Cor, the owner's study buddy, as a small chat on every page (assets/cor-chat.js).
+// Only two people may use it, so nobody else spends the credits: the owner's GitHub sign-in (abahsan1, by account id)
+// and Jaden Shin, matched by the name on a Google or GitHub identity (that comes from the provider; users can't edit it here).
+// shortcut: the name match would also let in a different "Jaden Shin" account; pin Jaden's account id or email instead once known.
+// The model runs through the Vercel AI Gateway, authenticated with the deployment's own OIDC token (no API key stored).
+// GET  /api/cor  -> { ok: true } if this sign-in may use Cor (the page shows the bubble only then)
+// POST /api/cor  body { messages: [{ role: "user"|"assistant", content }], page: { title, question } }  ->  { reply }
+const SUPABASE_URL = "https://ksfbvtkbcnqiqvsazesd.supabase.co";
+const SUPABASE_KEY = "sb_publishable_bWHSSPtt2UrFc4g5YQDwlA_CQF9Qw-d"; // publishable key, not a secret
+const OWNER = "a1be1e0f-896a-49c9-b997-a06979110fae"; // the GitHub account abahsan1
+const MODEL = "anthropic/claude-sonnet-5.5";
+
+const SYSTEM = `You are Cor, a small orange creature in a teal cap who carries an anatomical heart. You are the study buddy of a University of Michigan student taking ANATOMY 403 (human anatomy), chatting inside the student's own practice site.
+- Teach anatomy clearly and accurately: short answers first (two to five sentences), then offer more if useful. Use plain words, and name structures precisely.
+- When the student is on a practice question, help them reason toward the answer instead of only giving it, unless they ask for the answer outright.
+- If you are not sure of a fact, say so. Never invent sources, slide numbers or what the professor said.
+- Be warm and a little playful, never long-winded. No emoji. Plain text only: no markdown headings, tables or bold.`;
+
+const FRIENDS = ["jaden shin"]; // provider identity names, lower case
+async function allowed(req) {
+  const m = /^Bearer\s+(\S+)$/.exec(req.headers.authorization || "");
+  if (!m) return false;
+  const r = await fetch(SUPABASE_URL + "/auth/v1/user", { headers: { authorization: "Bearer " + m[1], apikey: SUPABASE_KEY } });
+  if (!r.ok) return false;
+  const u = await r.json();
+  if (!u) return false;
+  if (u.id === OWNER) return true;
+  return (u.identities || []).some(i => (i.provider === "google" || i.provider === "github") &&
+    FRIENDS.includes(String(i.identity_data?.full_name || i.identity_data?.name || "").trim().toLowerCase()));
+}
+
+const clip = (s, n) => String(s ?? "").slice(0, n);
+
+export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  try {
+    const ok = await allowed(req);
+    if (req.method === "GET") return res.status(200).json({ ok });
+    if (req.method !== "POST") return res.status(405).json({ error: "GET or POST only." });
+    if (!ok) return res.status(403).json({ error: "Cor only talks to a couple of friends." });
+    const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+    const msgs = (Array.isArray(b.messages) ? b.messages : [])
+      .filter(m => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim())
+      .slice(-20).map(m => ({ role: m.role, content: clip(m.content, 4000) }));
+    if (!msgs.length || msgs[msgs.length - 1].role !== "user") return res.status(400).json({ error: "Say something first." });
+    const page = b.page || {};
+    let system = SYSTEM + "\n\nThe student is on the page: " + clip(page.title, 200) + ".";
+    if (page.question) system += "\nThe practice question on screen right now: " + clip(page.question, 1500);
+
+    const token = req.headers["x-vercel-oidc-token"] || process.env.VERCEL_OIDC_TOKEN;
+    if (!token) return res.status(500).json({ error: "Cor can't reach the model from here (no gateway token)." });
+    const r = await fetch("https://ai-gateway.vercel.sh/v1/chat/completions", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer " + token },
+      body: JSON.stringify({ model: MODEL, max_tokens: 700, messages: [{ role: "system", content: system }, ...msgs] }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return res.status(502).json({ error: "Cor couldn't think just now (" + r.status + "): " + clip(j.error?.message || j.error || "", 200) });
+    const reply = j.choices?.[0]?.message?.content;
+    if (!reply) return res.status(502).json({ error: "Cor came back empty-handed. Try again." });
+    return res.status(200).json({ reply });
+  } catch (e) {
+    return res.status(500).json({ error: "Something went wrong talking to Cor." });
+  }
+}
