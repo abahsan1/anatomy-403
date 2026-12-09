@@ -7,19 +7,19 @@
 
 :root,:root[data-theme="light"],:root[data-theme="dark"]{
   color-scheme:dark;
-  --x-bg:#0B0A1A; --x-surface:#1B1930; --x-surface-2:#272442; --x-ink:#F6F5FB; --x-muted:#ABA6C7; --x-line:rgba(255,255,255,.07);
-  --x-stage:#1B1930; --x-stage-2:#272442; --x-stage-3:#332F55; --x-stage-ink:#F6F5FB; --x-stage-muted:#ABA6C7; --x-stage-line:rgba(255,255,255,.18);
-  --x-accent:#A88BFF;
-  --x-violet:#A88BFF; --x-pink:#A88BFF; --x-blue:#A88BFF; --x-cyan:#A88BFF; --x-teal:#A88BFF; --x-coral:#A88BFF;
-  --x-green:#23B26D; --x-red:#F0525C; --x-yellow:#FFC23D;
-  --x-good-wash:rgba(35,178,109,.16); --x-bad-wash:rgba(240,82,92,.15); --x-flag-wash:rgba(255,194,61,.14);
-  --x-good-ink:#5FE0A2; --x-bad-ink:#FF8F96;
-  --x-progress:#5B2FD0;
-  --x-primary:#5B2FD0; --x-primary-hover:#6A3DE0; --x-primary-on:#5B2FD0; --x-primary-edge:#5B2FD0; --x-primary-solid:#5B2FD0;
+  --x-bg:#0C0B0F; --x-surface:#19171D; --x-surface-2:#24212A; --x-ink:#F5F3F0; --x-muted:#ADA8B3; --x-line:rgba(255,255,255,.07);
+  --x-stage:#19171D; --x-stage-2:#24212A; --x-stage-3:#2F2B36; --x-stage-ink:#F5F3F0; --x-stage-muted:#ADA8B3; --x-stage-line:rgba(255,255,255,.18);
+  --x-accent:#5FD9CC;
+  --x-violet:#5FD9CC; --x-pink:#5FD9CC; --x-blue:#5FD9CC; --x-cyan:#5FD9CC; --x-teal:#5FD9CC; --x-coral:#FF8A3D; --x-orange:#FF8A3D;
+  --x-green:#4CC35A; --x-red:#F0525C; --x-yellow:#FFC23D;
+  --x-good-wash:rgba(76,195,90,.16); --x-bad-wash:rgba(240,82,92,.15); --x-flag-wash:rgba(255,194,61,.14);
+  --x-good-ink:#7FE08A; --x-bad-ink:#FF8F96;
+  --x-progress:#1FB5A8;
+  --x-primary:#0B7F76; --x-primary-hover:#0E9186; --x-primary-on:#0B7F76; --x-primary-edge:#0B7F76; --x-primary-solid:#0B7F76;
   --x-glass:none;
-  --x-good-fill:#5B2FD0;
-  --x-stage-fill:#1B1930;
-  --x-page:#0B0A1A;
+  --x-good-fill:#0B7F76;
+  --x-stage-fill:#19171D;
+  --x-page:#0C0B0F;
   --x-panel:none; --x-panel-shine:none;
   --x-r-sm:8px; --x-r-md:12px; --x-r-lg:16px; --x-r-xl:24px; --x-r-btn:999px; --x-r-pill:999px;
   --x-shadow:none; --x-shadow-sm:none; --x-shadow-btn:none; --x-shadow-stage:none;
