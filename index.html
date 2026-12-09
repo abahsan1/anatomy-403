@@ -133,7 +133,8 @@ a{color:inherit}
 .skull-intro.ready canvas{opacity:1}
 .skull-corner{position:absolute;margin:0;font:600 .95rem var(--x-font);color:var(--x-muted)}
 .skull-corner.tl{top:calc(20px + env(safe-area-inset-top,0px));left:clamp(20px,4vw,48px);color:var(--x-ink)}
-.skull-corner.br{bottom:calc(20px + env(safe-area-inset-bottom,0px));right:clamp(20px,4vw,48px);font-variant-numeric:tabular-nums}
+.skull-corner.br{bottom:calc(20px + env(safe-area-inset-bottom,0px));right:clamp(20px,4vw,48px);font-variant-numeric:tabular-nums;transition:opacity .9s var(--x-ease) .4s}
+.skull-intro.ready .skull-corner.br{opacity:0}
 .skull-hint{position:absolute;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);margin:0;font:600 1rem var(--x-font);color:var(--x-ink);opacity:0;transition:opacity .9s var(--x-ease)}
 .skull-intro:not(.ready) .skull-hint{visibility:hidden}
 .skull-skip{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:clamp(20px,4vw,48px);min-height:40px;padding:0 18px;border-radius:999px;border:2px solid var(--x-stage-3);background:transparent;color:var(--x-ink);font:600 .9rem var(--x-font);cursor:pointer}

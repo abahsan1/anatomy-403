@@ -38,7 +38,7 @@ async function start() {
     jaw.rotation.x = 0.5 * s(0.05, 0.45);
     rig.rotation.x = -0.12 * s(0.05, 0.45) + 0.03 * Math.sin(idle * 0.6);
     rig.rotation.y = 0.35 * (1 - s(0, 0.4)) + 0.05 * Math.sin(idle * 0.4);
-    const d = s(0.4, 0.92), far = size * 1.25, near = 0.02;
+    const d = s(0.4, 0.92), far = size * 2.1, near = 0.02;
     rig.updateMatrixWorld(); const look = new THREE.Vector3(0, 0, 0).lerp(rig.localToWorld(mouth.clone()), d);
     cam.position.set(look.x, look.y + 0.15 * (1 - d), look.z + far + (near - far) * d);
     cam.lookAt(look);
