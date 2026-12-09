@@ -273,6 +273,7 @@ addEventListener("a403-auth",e=>setOwner(e.detail));
 if(window.a403Sync&&a403Sync.ready())setOwner(a403Sync.user());
 })();
 </script>
+  <script>window.A403_LAB_EXAM=3</script>
   <script>// Owner-only lab identification: when the owner's GitHub sign-in is detected, fetch the figures from
 // /api/labfigs (which refuses every other account), fill FIGS and IMG, and reveal the Identification tab.
 // Nobody else's page ever receives the images or the answers.

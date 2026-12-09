@@ -197,16 +197,21 @@ const cardioMigrate = `(function(){try{if(localStorage.getItem('cardio-v2-flags'
 
 // on the practice page, a link to the notes page that only the owner's sign-in reveals
 const plainBlank = t => t.replace(/\[\[([^\]]+)\]\]/g, (_, a) => a.split("|")[0]);
-const noteInline = read("src/exam-3-cardio/notes-inline.js")
-  .replace("/*NOTE_IDS*/", () => js(cardioIds.map(([id, key]) => [key, id])))
-  .replace("/*NOTE_SNAPS*/", () => js([...C.MCQ.map(q => [q.id, q.q]), ...C.BLANKS.map(b => [b.id, plainBlank(b.s)])]));
+// each exam's note box script: practice-page key -> question id, question id -> question text, and its notes page
+const noteScript = (ids, snaps, notesPath) => read("src/exam-3-cardio/notes-inline.js")
+  .replace("/*NOTE_IDS*/", () => js(ids.map(([id, key]) => [key, id])))
+  .replace("/*NOTE_SNAPS*/", () => js(snaps))
+  .split("/exam-3/notes").join(notesPath);
+const noteInline = noteScript(cardioIds, [...C.MCQ.map(q => [q.id, q.q]), ...C.BLANKS.map(b => [b.id, plainBlank(b.s)])], "/exam-3/notes");
 const labFigs = read("src/exam-3-cardio/labfigs-inline.js");
-const ownerLink = html => swap(html, "  </header>\n\n  <div class=\"bar\">",
-  `    <a class="btn" id="notes-link" href="/exam-3/notes" hidden style="margin-top:12px;display:inline-flex;text-decoration:none">Question notes</a>
+// owner-only extras on a practice page: the notes link, each question's note box, and the lab Identification loader
+const ownerLink = (html, o = {notes: "/exam-3/notes", inline: noteInline, exam: 3}) => swap(html, "  </header>\n\n  <div class=\"bar\">",
+  `    <a class="btn" id="notes-link" href="${o.notes}" hidden style="margin-top:12px;display:inline-flex;text-decoration:none">Question notes</a>
   </header>
   <script>(function(){const show=u=>{const a=document.getElementById("notes-link");if(a)a.hidden=!(u&&u.id==="a1be1e0f-896a-49c9-b997-a06979110fae")};
   addEventListener("a403-auth",e=>show(e.detail));if(window.a403Sync&&a403Sync.ready())show(a403Sync.user())})();</script>
-  <script>${noteInline}</script>
+  <script>${o.inline}</script>
+  <script>window.A403_LAB_EXAM=${o.exam}</script>
   <script>${labFigs}</script>
 
   <div class="bar">`)
@@ -261,10 +266,10 @@ const gb = G.BLANKS.map(b => {
   if (b.note) o.note = b.note;
   return o;
 });
-// owner-only Identification from the GI/endocrine and repro lab images (same loader as Exam 3, asking for exam 4)
-const labOnly = (html, exam) => swap(html, "  </header>\n\n  <div class=\"bar\">",
-  `  </header>\n  <script>window.A403_LAB_EXAM=${exam}</script>\n  <script>${labFigs}</script>\n\n  <div class="bar">`);
-writeFileSync(new URL("exam-4/gi.html", root), labOnly(page({
+const gk = q => q.deep ? "d:" + q.q + "|" + (Array.isArray(q.c) ? q.c[0] : q.c) : "q:" + q.q;
+const giIds = [...G.MCQ.map((q, i) => [q.id, gk(gq[i])]), ...G.BLANKS.map(b => [b.id, "b:" + b.s])];
+const giNotes = noteScript(giIds, [...G.MCQ.map(q => [q.id, q.q]), ...G.BLANKS.map(b => [b.id, plainBlank(b.s)])], "/exam-4/notes");
+writeFileSync(new URL("exam-4/gi.html", root), ownerLink(page({
   title: "GI & Repro Exam 4 Practice",
   sub: "Anatomy 403 · GI, reproductive, integument, endocrine and embryology · built from Dr. Brzezinski's slides, learning objectives and lecture recordings",
   prefix: "gi-",
@@ -272,8 +277,22 @@ writeFileSync(new URL("exam-4/gi.html", root), labOnly(page({
   lectures: G.LECTURES.map(L => ({n: L.n, ready: L.ready, short: L.short || "Exam 4 · L" + L.n,
     chip: L.short || (L.ready ? `Lecture ${L.n} · ${L.name}` : `Lecture ${L.n} · coming soon`)})),
   questions: gq, blanks: gb, muscles: [], matching: true,
-}), 4));
+}), {notes: "/exam-4/notes", inline: giNotes, exam: 4}));
 console.log(`wrote exam-4/gi.html: ${gq.length} questions, ${gb.length} sentences`);
+
+// Exam 4's owner-only notes page, from the Exam 3 template
+const giItems = [
+  ...G.MCQ.map(q => ({id: q.id, kind: "mcq", l: q.l, topic: gtopic(q).name, q: q.q, c: q.c, w: q.w, e: q.e})),
+  ...G.BLANKS.map(b => ({id: b.id, kind: "blank", l: b.l, topic: gtopic(b).name, s: b.s, e: b.e})),
+];
+writeFileSync(new URL("exam-4/notes.html", root), read("src/exam-3-cardio/notes-page.html")
+  .split("Exam 3").join("Exam 4").split("/exam-3/cardio").join("/exam-4/gi").split("/exam-3/notes").join("/exam-4/notes")
+  .split("exam-3/notes.html").join("exam-4/notes.html")
+  .split("Cardio ").join("Exam 4 lecture ").replace("const NEWRE=/Exam 4 lecture |any lecture/;", "const NEWRE=/Exam 4/;")
+  .replace('"New question, any lecture"', '"New question, any Exam 4 lecture"')
+  .replace("/*LECTURES*/", () => js(G.LECTURES))
+  .replace("/*ITEMS*/", () => js(giItems)));
+console.log(`wrote exam-4/notes.html: ${giItems.length} items`);
 
 // ---------- the home page's manifest: every exam, its lectures and how much each holds ----------
 // Exam dates: set "date" (YYYY-MM-DD) to show "In N days" on the home page. Status: "current" is the exam you're studying for now,

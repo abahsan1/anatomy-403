@@ -155,7 +155,8 @@ const plain=s=>String(s).replace(/\[\[([^\]]+)\]\]/g,(_,a)=>a.split("|")[0]);
 const snapOf=x=>x.kind==="blank"?plain(x.s):x.q;
 const hay=x=>(x.id+" "+(x.q||"")+" "+(x.s||"")+" "+[].concat(x.c||[]).join(" ")+" "+(x.w||[]).join(" ")+" "+(x.e||"")+" "+x.topic+" "+((notes.get(x.id)||{}).note||"")).toLowerCase();
 
-function newItems(){return [...notes.values()].filter(n=>n.qid.startsWith("new:")).map(n=>({id:n.qid,kind:"new",l:0,topic:"",q:n.snap}))}
+const NEWRE=/Cardio |any lecture/; // which "new question" requests belong to this exam
+function newItems(){return [...notes.values()].filter(n=>n.qid.startsWith("new:")&&NEWRE.test(n.snap)).map(n=>({id:n.qid,kind:"new",l:0,topic:"",q:n.snap}))}
 function pool(){
   const inL=x=>!st.l||x.l===st.l;
   const base=[...newItems(),...ITEMS].filter(x=>x.kind==="new"?!st.l||n2l(x)===st.l:inL(x));
