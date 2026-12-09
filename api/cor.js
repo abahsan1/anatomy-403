@@ -6,7 +6,7 @@
 // GET  /api/cor  -> { ok: true } if this sign-in may use Cor (the page shows the bubble only then)
 // Course knowledge: slide text, learning objectives and lecture transcripts sit in the private Neon table course_chunks
 // (loaded from the owner's files, never committed here). Each question pulls the closest passages, favouring what the lecturer stressed.
-// POST /api/cor  body { messages: [{ role: "user"|"assistant", content }], page: { title, question } }  ->  { reply }
+// POST /api/cor  body { messages: [{ role: "user"|"assistant", content }], page: { title, question } }  ->  the reply as streamed plain text (errors as JSON { error })
 import { neon } from "@neondatabase/serverless";
 
 const SUPABASE_URL = "https://ksfbvtkbcnqiqvsazesd.supabase.co";
@@ -73,14 +73,26 @@ export default async function handler(req, res) {
     const r = await fetch("https://ai-gateway.vercel.sh/v1/chat/completions", {
       method: "POST",
       headers: { "content-type": "application/json", authorization: "Bearer " + token },
-      body: JSON.stringify({ model: MODEL, max_tokens: 700, messages: [{ role: "system", content: system }, ...msgs] }),
+      body: JSON.stringify({ model: MODEL, max_tokens: 700, stream: true, messages: [{ role: "system", content: system }, ...msgs] }),
     });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) return res.status(502).json({ error: "Cor couldn't think just now (" + r.status + "): " + clip(j.error?.message || j.error || "", 200) });
-    const reply = j.choices?.[0]?.message?.content;
-    if (!reply) return res.status(502).json({ error: "Cor came back empty-handed. Try again." });
-    return res.status(200).json({ reply });
+    if (!r.ok || !r.body) {
+      const j = await r.json().catch(() => ({}));
+      return res.status(502).json({ error: "Cor couldn't think just now (" + r.status + "): " + clip(j.error?.message || j.error || "", 200) });
+    }
+    // Pass the model's text through as it is written: plain text chunks, read by assets/cor-chat.js.
+    res.writeHead(200, { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" });
+    const dec = new TextDecoder(); let buf = "";
+    for await (const chunk of r.body) {
+      buf += dec.decode(chunk, { stream: true });
+      const lines = buf.split("\n"); buf = lines.pop();
+      for (const l of lines) {
+        if (!l.startsWith("data:") || l.includes("[DONE]")) continue;
+        try { const t = JSON.parse(l.slice(5)).choices?.[0]?.delta?.content; if (t) res.write(t); } catch (e) {}
+      }
+    }
+    return res.end();
   } catch (e) {
+    if (res.headersSent) return res.end();
     return res.status(500).json({ error: "Something went wrong talking to Cor." });
   }
 }

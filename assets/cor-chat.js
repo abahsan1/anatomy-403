@@ -30,13 +30,15 @@
 .cor-m.wait i:nth-child(2){animation-delay:.15s}.cor-m.wait i:nth-child(3){animation-delay:.3s}
 .cor-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @keyframes cor-dot{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-5px);opacity:1}}
+.cor-m.typing::after{content:"";display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-2px;background:var(--x-accent,#A88BFF);animation:cor-caret 1s steps(1) infinite}
+@keyframes cor-caret{50%{opacity:0}}
 .cor-hi{margin:auto 0 0;color:var(--x-muted,#ABA6C7);font-size:.92rem;line-height:1.45}
 .cor-form{display:flex;gap:8px;align-items:flex-end;padding:12px;border-top:1px solid var(--x-line,rgba(255,255,255,.07))}
 .cor-form textarea{flex:1;min-height:44px;max-height:120px;resize:none;padding:11px 14px;border-radius:14px;border:2px solid transparent;background:var(--x-surface-2,#272442);color:inherit;font:500 .95rem/1.35 var(--x-font,system-ui)}
 .cor-form textarea:focus{outline:none;border-color:var(--x-primary,#5B2FD0)}
 .cor-form button{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--x-primary,#5B2FD0);color:#fff;font:600 .95rem var(--x-font,system-ui);cursor:pointer}
 .cor-form button:disabled{opacity:.5;cursor:default}
-@media (prefers-reduced-motion: reduce){#cor-btn{transition:none}.cor-m.wait i{animation:none;opacity:.8}}`;
+@media (prefers-reduced-motion: reduce){#cor-btn{transition:none}.cor-m.wait i{animation:none;opacity:.8}.cor-m.typing::after{animation:none}}`;
   document.head.appendChild(css);
 
   const btn = document.createElement("button");
@@ -104,11 +106,43 @@
       const r = await fetch("/api/cor", { method: "POST", cache: "no-store",
         headers: { "content-type": "application/json", authorization: "Bearer " + await token() },
         body: JSON.stringify({ messages: msgs.slice(-20), page: { title: document.title, question: onScreen() } }) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.reply) throw new Error(j.error || "Cor couldn't answer just now.");
-      msgs.push({ role: "assistant", content: j.reply });
+      if (!r.ok || !r.body || /json/.test(r.headers.get("content-type") || "")) {
+        const j = await r.json().catch(() => ({}));
+        throw new Error(j.error || "Cor couldn't answer just now.");
+      }
+      // Stream like the big chat apps: text arrives in bursts, so reveal it at a steady pace with a caret,
+      // and only follow it down while the reader is at the bottom.
+      let out = null, got = "", shown = 0, done = false;
+      const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const atBottom = () => log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+      const finished = new Promise(resolve => {
+        (function tick() {
+          const left = got.length - shown;
+          if (left > 0) {
+            if (!out) { wait.remove(); out = bubble("a typing", ""); }
+            const follow = atBottom();
+            shown += still || done ? left : Math.max(1, Math.ceil(left / 12));
+            out.textContent = got.slice(0, shown);
+            if (follow) log.scrollTop = log.scrollHeight;
+          }
+          if (done && shown >= got.length) return resolve();
+          requestAnimationFrame(tick);
+        })();
+      });
+      const reader = r.body.getReader(), dec = new TextDecoder();
+      try {
+        for (;;) {
+          const { value, done: end } = await reader.read();
+          if (end) break;
+          got += dec.decode(value, { stream: true });
+        }
+        got += dec.decode();
+      } finally { done = true; }
+      await finished;
+      if (out) out.classList.remove("typing");
+      if (!got.trim()) throw new Error("Cor came back empty-handed. Try again.");
+      msgs.push({ role: "assistant", content: got });
       try { sessionStorage.setItem(KEY, JSON.stringify(msgs.slice(-40))); } catch (e) {}
-      render();
     } catch (e) {
       wait.remove(); msgs.pop(); ta.value = text; render(); bubble("err", e.message || "Cor couldn't answer just now.");
     } finally { busy = false; send.disabled = false; log.scrollTop = log.scrollHeight; }
