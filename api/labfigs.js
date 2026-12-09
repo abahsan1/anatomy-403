@@ -1,8 +1,8 @@
-// Exam 3 lab identification figures, for the site owner only.
+// Lab identification figures (Exams 3 and 4), for the site owner only.
 // The images are BlueLink lab slides used with the authors' permission for the owner's own study, so they are
 // not in the repo or the public page: they live in Neon (table lab_figs) and only the owner's GitHub sign-in
 // (abahsan1) can read them. The browser sends its Supabase sign-in token; this checks it with Supabase Auth.
-// GET /api/labfigs           -> { figs: [{ id, lec, title, answers: [{ n, a, alt }], v }] }
+// GET /api/labfigs?exam=<n>  -> { figs: [{ id, lec, title, answers: [{ n, a, alt }], v }] } for that exam (default 3)
 // GET /api/labfigs?img=<id>  -> the numbered JPEG for that figure
 import { neon } from "@neondatabase/serverless";
 
@@ -35,7 +35,9 @@ export default async function handler(req, res) {
       res.setHeader("Cache-Control", "private, max-age=604800"); // the client adds ?v=<hash>, so a new image gets a new URL
       return res.status(200).send(Buffer.from(rows[0].img, "base64"));
     }
-    const figs = await sql`SELECT id, lec, title, answers, v FROM lab_figs ORDER BY lec, ord`;
+    const exam = req.query.exam === undefined ? 3 : Number(req.query.exam);
+    if (!Number.isInteger(exam) || exam < 1 || exam > 9) return res.status(400).json({ error: "Unexpected exam." });
+    const figs = await sql`SELECT id, lec, title, answers, v FROM lab_figs WHERE exam = ${exam} ORDER BY lec, ord`;
     return res.status(200).json({ figs });
   } catch (e) {
     return res.status(500).json({ error: "Lab figures are unavailable right now." });

@@ -261,7 +261,10 @@ const gb = G.BLANKS.map(b => {
   if (b.note) o.note = b.note;
   return o;
 });
-writeFileSync(new URL("exam-4/gi.html", root), page({
+// owner-only Identification from the GI/endocrine and repro lab images (same loader as Exam 3, asking for exam 4)
+const labOnly = (html, exam) => swap(html, "  </header>\n\n  <div class=\"bar\">",
+  `  </header>\n  <script>window.A403_LAB_EXAM=${exam}</script>\n  <script>${labFigs}</script>\n\n  <div class="bar">`);
+writeFileSync(new URL("exam-4/gi.html", root), labOnly(page({
   title: "GI & Repro Exam 4 Practice",
   sub: "Anatomy 403 · GI, reproductive, integument, endocrine and embryology · built from Dr. Brzezinski's slides, learning objectives and lecture recordings",
   prefix: "gi-",
@@ -269,7 +272,7 @@ writeFileSync(new URL("exam-4/gi.html", root), page({
   lectures: G.LECTURES.map(L => ({n: L.n, ready: L.ready, short: L.short || "Exam 4 · L" + L.n,
     chip: L.short || (L.ready ? `Lecture ${L.n} · ${L.name}` : `Lecture ${L.n} · coming soon`)})),
   questions: gq, blanks: gb, muscles: [], matching: true,
-}));
+}), 4));
 console.log(`wrote exam-4/gi.html: ${gq.length} questions, ${gb.length} sentences`);
 
 // ---------- the home page's manifest: every exam, its lectures and how much each holds ----------

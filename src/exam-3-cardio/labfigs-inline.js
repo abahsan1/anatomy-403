@@ -13,7 +13,7 @@
     try{
       const t=await tok();if(!t)throw new Error("no session");
       const h={authorization:"Bearer "+t};
-      const r=await fetch("/api/labfigs",{headers:h,cache:"no-store"});if(!r.ok)throw new Error("list "+r.status);
+      const r=await fetch("/api/labfigs?exam="+(window.A403_LAB_EXAM||3),{headers:h,cache:"no-store"});if(!r.ok)throw new Error("list "+r.status);
       const figs=(await r.json()).figs||[];if(!figs.length)throw new Error("no figures");
       // each figure joins as soon as its image arrives, so the tab works before all of them are in
       let done=0,ok=0;const q=[...figs];
