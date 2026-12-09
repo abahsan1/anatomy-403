@@ -120,14 +120,10 @@ a{color:inherit}
 .foot{margin:28px 2px 0;font-size:.82rem;color:var(--x-muted)}
 .foot a{font-weight:700;color:var(--x-muted)}
 
-.msk{--c:var(--x-coral);--c-ink:#D9541E}
-.neuro{--c:var(--x-violet);--c-ink:#6A47F0}
-.cardio{--c:var(--x-pink);--c-ink:#E0367F}
-.gi{--c:var(--x-teal);--c-ink:#12A594}
+.msk,.neuro,.cardio,.gi{--c:var(--x-primary);--c-ink:var(--x-accent)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--good-ink:#7EF0C4}
- :root:not([data-theme="light"]) .msk{--c-ink:#FF9A6C} :root:not([data-theme="light"]) .neuro{--c-ink:#A893FF} :root:not([data-theme="light"]) .cardio{--c-ink:#FF8DBE} :root:not([data-theme="light"]) .gi{--c-ink:#5EEAD9}
+
  :root:not([data-theme="light"]) .acct-card .st.ok{color:#7EF0C4} :root:not([data-theme="light"]) .acct-card .st.off{color:#FFA3B3} :root:not([data-theme="light"]) .stat.flagged b{color:var(--x-yellow)}}
-:root[data-theme="dark"] .msk{--c-ink:#FF9A6C} :root[data-theme="dark"] .neuro{--c-ink:#A893FF} :root[data-theme="dark"] .cardio{--c-ink:#FF8DBE}
 :root[data-theme="dark"] .acct-card .st.ok{color:#7EF0C4} :root[data-theme="dark"] .acct-card .st.off{color:#FFA3B3} :root[data-theme="dark"] .stat.flagged b{color:var(--x-yellow)}
 [hidden]{display:none!important}
 /* ===== dark landing design (branch: dark-redesign) ===== */
