@@ -2,7 +2,7 @@
 // Only two people may use it, so nobody else spends the credits: the owner's GitHub sign-in (abahsan1, by account id)
 // and Jaden Shin, matched by the name on a Google or GitHub identity (that comes from the provider; users can't edit it here).
 // shortcut: the name match would also let in a different "Jaden Shin" account; pin Jaden's account id or email instead once known.
-// The model runs through the Vercel AI Gateway, authenticated with the deployment's own OIDC token (no API key stored).
+// The model runs through the Vercel AI Gateway: with the AI_GATEWAY_API_KEY env var if it is set in Vercel, otherwise the deployment's own OIDC token.
 // GET  /api/cor  -> { ok: true } if this sign-in may use Cor (the page shows the bubble only then)
 // POST /api/cor  body { messages: [{ role: "user"|"assistant", content }], page: { title, question } }  ->  { reply }
 const SUPABASE_URL = "https://ksfbvtkbcnqiqvsazesd.supabase.co";
@@ -47,7 +47,7 @@ export default async function handler(req, res) {
     let system = SYSTEM + "\n\nThe student is on the page: " + clip(page.title, 200) + ".";
     if (page.question) system += "\nThe practice question on screen right now: " + clip(page.question, 1500);
 
-    const token = req.headers["x-vercel-oidc-token"] || process.env.VERCEL_OIDC_TOKEN;
+    const token = process.env.AI_GATEWAY_API_KEY || req.headers["x-vercel-oidc-token"] || process.env.VERCEL_OIDC_TOKEN;
     if (!token) return res.status(500).json({ error: "Cor can't reach the model from here (no gateway token)." });
     const r = await fetch("https://ai-gateway.vercel.sh/v1/chat/completions", {
       method: "POST",
