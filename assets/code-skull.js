@@ -7,8 +7,8 @@
   const CODE = "function(){var lec=$(document).querySelector('#lecture');setTimeout(next,400);for(let i=0;i<deck.length;i++){if(card.missed)queue.push(card)}return score/total}const heart={atria:2,ventricles:2};aorta.branch('carotid');blood.type='O+';printText(index,chunk);display:block;contentArray.map(scrollTop);$(window).on('load',init);";
   // light to dark: highlights warm, mid-tones mixed, shadows cool
   const HI = ["#F3F2EE", "#E4DAFF", "#D2C2FF"];
-  const MID = ["#B69CFF", "#A585FF", "#9B7BF5", "#C3AEFF"];
-  const LO = ["#5B3FC4", "#6A4AE0", "#4A3399"];
+  const MID = ["#A88BFF", "#8F6CF0", "#7A55E3", "#B9A2FF"];
+  const LO = ["#4B25B0", "#5B2FD0", "#3A1F8A"];
   const SIZES = 7;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const rnd = (a) => a[(Math.random() * a.length) | 0];
