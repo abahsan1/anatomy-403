@@ -82,3 +82,60 @@
       { duration: 1400, easing: "cubic-bezier(.45,0,.2,1)" });
   }, 1600);
 })();
+
+// Heart monitor under the name (after the portfolio's SensorTrace): a canvas trace scrolls left, new beats enter at the
+// right behind a pen-head dot, and the line jitters around the cursor. Drawn once and held still under reduced motion.
+window.a403Ecg = function (canvas) {
+  if (!canvas || canvas.dataset.on) return; canvas.dataset.on = "1";
+  const ctx = canvas.getContext("2d"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const BEAT = 0.95, STEP = 2, SPEED = 110; // s per beat, px per sample, px per second
+  const g = (p, c, w) => Math.exp(-(((p - c) / w) ** 2));
+  // one P-QRS-T complex, normalised to roughly [-0.3, 1]
+  const ecg = t => { const p = (t % BEAT) / BEAT;
+    return 0.12 * g(p, .14, .03) - 0.12 * g(p, .25, .009) + g(p, .275, .011) - 0.28 * g(p, .3, .011) + 0.3 * g(p, .5, .05) + (Math.random() - .5) * .015; };
+  let w = 0, h = 0, pts = [], t = 0, color = "";
+  const dt = STEP / SPEED;
+  const fill = () => { pts = []; t = 0; const n = Math.ceil(w / STEP) + 2; for (let i = 0; i < n; i++) pts.push(ecg(t += dt)); };
+  const resize = () => { const r = canvas.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    w = r.width; h = r.height; canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); fill(); draw(); };
+  let mx = -1e4, boost = 0, target = 0;
+  const y = v => h * 0.7 - v * h * 0.62;
+  function draw() {
+    if (!w) return;
+    color = getComputedStyle(canvas).color;
+    ctx.clearRect(0, 0, w, h);
+    const fade = ctx.createLinearGradient(0, 0, w, 0); // older trace fades out to the left, like a monitor
+    fade.addColorStop(0, "transparent"); fade.addColorStop(0.35, color); fade.addColorStop(1, color);
+    ctx.strokeStyle = fade; ctx.lineWidth = 2; ctx.lineJoin = ctx.lineCap = "round"; ctx.globalAlpha = 0.85;
+    ctx.beginPath();
+    const n = pts.length; let lx = 0, ly = 0;
+    for (let i = 0; i < n; i++) {
+      const x = w - (n - 1 - i) * STEP; let v = pts[i];
+      if (boost > 0.01) v += boost * Math.exp(-(((x - mx) / 30) ** 2)) * (Math.random() * 2 - 1) * 0.5;
+      ly = y(v); lx = x; i ? ctx.lineTo(x, ly) : ctx.moveTo(x, ly);
+    }
+    ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.fillStyle = color; ctx.shadowColor = color; ctx.shadowBlur = 8;
+    ctx.beginPath(); ctx.arc(lx - 2, ly, 3, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+  }
+  new ResizeObserver(resize).observe(canvas); resize();
+  new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  if (still) return;
+  const zone = canvas.closest("h1") || canvas;
+  zone.addEventListener("pointermove", e => { const r = canvas.getBoundingClientRect(); mx = e.clientX - r.left;
+    target = e.pointerType !== "touch" && mx >= 0 && mx <= r.width ? 1 : 0; });
+  zone.addEventListener("pointerleave", () => { target = 0; });
+  let raf = 0, last = 0, acc = 0, seen = true;
+  const tick = now => {
+    if (last) { acc += Math.min(0.1, (now - last) / 1000) * SPEED;
+      while (acc >= STEP) { acc -= STEP; pts.shift(); pts.push(ecg(t += dt)); }
+      boost += (target - boost) * 0.12; draw(); }
+    last = now; raf = seen && !document.hidden ? requestAnimationFrame(tick) : 0;
+  };
+  const go = () => { if (!raf && seen && !document.hidden) { last = 0; raf = requestAnimationFrame(tick); } };
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }).observe(canvas);
+  document.addEventListener("visibilitychange", go);
+  go();
+};
+document.querySelectorAll(".hname .ecg").forEach(c => window.a403Ecg(c));
