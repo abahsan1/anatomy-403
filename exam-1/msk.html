@@ -360,11 +360,11 @@ function grade(input,ans,others){
   return 'no';
 }
 let fig={list:[],i:0};
-function saveID(){putSess('id',{list:fig.list.map(f=>f.img),i:fig.i,stats:fig.stats,inputs:fig.inputs||{},ovr:fig.ovr||{},checked:!!fig.checked,revealed:!!fig.revealed})}
+function saveID(){putSess('id',{list:fig.list.map(f=>f.img),i:fig.i,stats:fig.stats,inputs:fig.inputs||{},ovr:fig.ovr||{},checked:!!fig.checked,revealed:!!fig.revealed,hint:fig.hint||0})}
 function startID(fresh){
   if(!fresh){const s=getSess('id');
     if(s&&s.list){const list=s.list.map(k=>FBY.get(k)).filter(Boolean);
-      if(list.length){fig={list,i:Math.min(s.i,list.length),stats:s.stats||{},inputs:s.inputs||{},ovr:s.ovr||{},checked:s.checked,revealed:s.revealed};renderID(true);return}}}
+      if(list.length){fig={list,i:Math.min(s.i,list.length),stats:s.stats||{},inputs:s.inputs||{},ovr:s.ovr||{},checked:s.checked,revealed:s.revealed,hint:s.hint||0};renderID(true);return}}}
   const src=FIGS.filter(f=>(!st.lec||f.lec===st.lec)&&(!st.flagOnly||flags.has(fKey(f))));
   if(!src.length&&st.flagOnly){emptyFlagged('figures');return}
   fig={list:shuffle(src),i:0,stats:{},inputs:{}};
@@ -372,7 +372,7 @@ function startID(fresh){
 }
 function renderID(replay){
   const n=fig.list.length;
-  if(!replay){fig.inputs={};fig.ovr={};fig.checked=false;fig.revealed=false}
+  if(!replay){fig.inputs={};fig.ovr={};fig.checked=false;fig.revealed=false;fig.hint=0}
   saveID();
   if(fig.i>=n){
     let r=0,t=0;Object.values(fig.stats).forEach(s=>{r+=s.r;t+=s.t});
@@ -385,11 +385,11 @@ function renderID(replay){
   const f=fig.list[fig.i];
   view.innerHTML=`<div class="meta"><span>Figure ${fig.i+1} of ${n} · ${restartBtn}</span><span>${LECT[f.lec]}</span></div>
   <div class="progress"><i style="width:${fig.i/n*100}%"></i></div>
-  <div class="card"><div class="cardhead"><span class="tag">${LECT[f.lec]} · lab image</span>${flagBtn(fKey(f))}</div><div class="fig-title">${esc(f.title)}</div>
-  <div class="idgrid"><div class="figcol"><div class="plate"><img src="${IMG[f.img]}" alt="${esc(f.title)} with numbered structures" id="figimg"></div>
+  <div class="card"><div class="cardhead"><span class="tag">${LECT[f.lec]} · lab image</span>${flagBtn(fKey(f))}</div>
+  <div class="idgrid"><div class="figcol"><div class="plate"><img src="${IMG[f.img]}" alt="Lab image with numbered structures" id="figimg"></div>
   <p class="hint">Tap the image to enlarge. Type the structure for each number; spelling within a letter or two counts.</p></div>
   <div class="anscol"><div class="blanks">${f.answers.map(a=>`<label class="blank" for="b${a.n}"><span class="num">${a.n}</span><span class="fld"><input id="b${a.n}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"><div class="fb" id="fb${a.n}"></div></span></label>`).join('')}</div>
-  <div class="nav"><button class="btn primary" id="chk">Check</button><button class="btn" id="rev">Show answers</button><span class="spacer"></span><button class="btn" id="prev" ${fig.i?'':'disabled'}>Back</button><button class="btn" id="nxt">Next figure</button></div></div></div></div>`;
+  <div class="nav"><button class="btn primary" id="chk">Check</button><button class="btn" id="hint">Hint</button><button class="btn" id="rev">Show answers</button><span class="spacer"></span><button class="btn" id="prev" ${fig.i?'':'disabled'}>Back</button><button class="btn" id="nxt">Next figure</button></div></div></div></div>`;
   wireFlag(); $('#restart').onclick=()=>startID(true);
   $('#figimg').onclick=()=>{$('#zimg').src=IMG[f.img];$('#zoom').hidden=false};
   const ins=f.answers.map(a=>$('#b'+a.n));
@@ -407,6 +407,12 @@ function renderID(replay){
       if(fig.stats[fig.i])fig.stats[fig.i].r=Math.min(fig.stats[fig.i].t,fig.stats[fig.i].r+1);missed.delete(lKey(f,a));saveMissed();saveID();$('#chk').onclick();});};
   $('#rev').onclick=()=>f.answers.forEach(a=>{const fb=$('#fb'+a.n);if(!fb.textContent){fb.className='fb no';fb.textContent='Answer: '+a.a;missed.add(lKey(f,a));saveMissed()}
       if(!fig.stats[fig.i])fig.stats[fig.i]={r:0,t:f.answers.length};fig.revealed=true;saveID();});
+  // Hint: each press shows one more letter of every word as the blank's placeholder, e.g. "S_______ c___"
+  const showHint=()=>{if(!fig.hint)return;let more=false;f.answers.forEach(a=>{const w=String(a.a).split(/\s*[\/;]\s*|\s+\(/)[0];
+      $('#b'+a.n).placeholder=w.replace(/[A-Za-z0-9]+/g,x=>{if(x.length>fig.hint)more=true;return x.slice(0,fig.hint)+'_'.repeat(Math.max(0,x.length-fig.hint))})});
+    $('#hint').textContent=more?'Another letter':'Hint';$('#hint').disabled=!more};
+  $('#hint').onclick=()=>{fig.hint=(fig.hint||0)+1;saveID();showHint();const e=ins.find(x=>!x.value);if(e)e.focus()};
+  showHint();
   if(replay){if(fig.checked)$('#chk').onclick();if(fig.revealed)$('#rev').onclick()}
   $('#nxt').onclick=()=>{fig.i++;renderID();window.scrollTo({top:0})};
   $('#prev').onclick=()=>{fig.i--;renderID();window.scrollTo({top:0})};
@@ -462,7 +468,7 @@ function renderFB(replay){
   <div class="progress"><i style="width:${fbx.i/n*100}%"></i></div>
   <div class="card"><div class="cardhead"><span class="tag">${LECT[b.l]} · ${esc(b.t)} ${saidBadge(b)}</span>${flagBtn(b.key)}</div>
   <div class="fb-s">${html}</div><div id="fbsaid" hidden>${b.e?'<div class="explain">'+esc(b.e)+'</div>':''}${saidNote(b)}</div>
-  <div class="nav"><button class="btn primary" id="chk">Check</button><button class="btn" id="rev">Show answers</button><span class="spacer"></span><button class="btn" id="prev" ${fbx.i?'':'disabled'}>Back</button><button class="btn" id="nxt">Next</button></div></div>`;
+  <div class="nav"><button class="btn primary" id="chk">Check</button><button class="btn" id="hint">Hint</button><button class="btn" id="rev">Show answers</button><span class="spacer"></span><button class="btn" id="prev" ${fbx.i?'':'disabled'}>Back</button><button class="btn" id="nxt">Next</button></div></div>`;
   wireFlag(); $('#restart').onclick=()=>startFB(true);
   const ins=b.answers.map(a=>$('#f'+a.n));
   b.answers.forEach((a,k)=>{const el=ins[k];if(fbx.inputs[a.n])el.value=fbx.inputs[a.n];el.addEventListener('input',()=>{fbx.inputs[a.n]=el.value;saveFB()});
@@ -586,8 +592,8 @@ function renderFC(replay){
     if(needsChoices(c.q)){const ch=shuffle([...(Array.isArray(c.q.c)?c.q.c:[c.q.c]),...c.q.w]);front+=`<ol class="choices" type="A">${ch.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>`;}
     back=(Array.isArray(c.q.c)?`<ul class="ans-list">${c.q.c.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`:`<div class="ans">${esc(c.q.c)}</div>`)+`<div class="why">${esc(c.q.e)}</div>`+saidNote(c.q);
   }
-  else{tag=LECT[c.f.lec]+' · '+esc(c.f.title);front=`<div class="front">What is structure <span class="num" style="display:inline-grid;vertical-align:middle;margin:0 2px">${c.a.n}</span>?</div>
-    <div class="plate"><img src="${IMG[c.f.img]}" alt="${esc(c.f.title)}" style="cursor:pointer"></div><div><button class="btn" id="fczoom" style="padding:6px 12px;font-size:.82rem">Enlarge image</button></div>`;
+  else{tag=LECT[c.f.lec]+' · lab image';front=`<div class="front">What is structure <span class="num" style="display:inline-grid;vertical-align:middle;margin:0 2px">${c.a.n}</span>?</div>
+    <div class="plate"><img src="${IMG[c.f.img]}" alt="Lab image with numbered structures" style="cursor:pointer"></div><div><button class="btn" id="fczoom" style="padding:6px 12px;font-size:.82rem">Enlarge image</button></div>`;
     back=`<div class="ans">${esc(c.a.a)}</div>`;}
   view.innerHTML=srcChips()+`<div class="meta"><span>Card ${fc.i+1} of ${n} · ${restartBtn}</span><span class="score">${left} left · <b>${fc.got}</b> got it</span></div>
   <div class="progress"><i style="width:${fc.i/n*100}%"></i></div>
