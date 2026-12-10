@@ -100,10 +100,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 /* results: the one purple block */
 .card.done{background:var(--x-primary);border-color:transparent;color:var(--x-on-primary)}
 .card.done h2{font-family:var(--x-display);font-weight:700;letter-spacing:-0.01em}
-.card.done p{color:rgba(10,26,38,.8)}
-.card.done .btn{border-color:rgba(10,26,38,.35);background:transparent;color:var(--x-on-primary)}
+.card.done p{color:color-mix(in srgb,var(--x-on-primary) 88%,transparent)}
+.card.done .btn{border-color:color-mix(in srgb,var(--x-on-primary) 45%,transparent);background:transparent;color:var(--x-on-primary)}
 .card.done .btn:hover:not(:disabled){border-color:var(--x-on-primary)}
-.card.done .btn.primary{background:var(--x-on-primary);border-color:var(--x-on-primary);color:#fff}
+.card.done .btn.primary{background:var(--x-on-primary);border-color:var(--x-on-primary);color:var(--x-primary)}
 @media (max-width:520px){.card{padding:20px 16px;border-radius:var(--x-r-lg)}}
 @media (prefers-reduced-motion: reduce){.seg button,.chip,.card .opt,.card .xbtn,.btn{transition:none}}
 
