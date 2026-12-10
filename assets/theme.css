@@ -1,33 +1,33 @@
-/* Anatomy 403 shared theme: Quizlet-style dark study app in near-black and baby blue.
- * Cool near-black page, raised rounded panels, one bold geometric sans (Outfit),
- * solid pill buttons, filled answer tiles; one baby blue (with dark text) for actions, the current choice and progress.
- * Meaning colours: green = right, red = wrong or crossed out, yellow = flagged.
+/* Anatomy 403 shared theme: light study app on cream with baby blue.
+ * Cream page, warm white raised panels, one bold geometric sans (Outfit), solid pill buttons in baby blue
+ * with dark text; a deeper blue for small labels and links so they stay readable on cream.
+ * Meaning colours: green = right, red = wrong or crossed out, amber = flagged.
  * The old token names stay so every page keeps working. */
 @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap");
 
 :root,:root[data-theme="light"],:root[data-theme="dark"]{
-  color-scheme:dark;
-  --x-bg:#0B0E12; --x-surface:#171B21; --x-surface-2:#22272F; --x-ink:#F4F6F8; --x-muted:#A9B2BD; --x-line:rgba(255,255,255,.07);
-  --x-stage:#171B21; --x-stage-2:#22272F; --x-stage-3:#2E343D; --x-stage-ink:#F4F6F8; --x-stage-muted:#A9B2BD; --x-stage-line:rgba(255,255,255,.18);
-  --x-accent:#9ED3F5;
-  --x-violet:#9ED3F5; --x-pink:#9ED3F5; --x-blue:#9ED3F5; --x-cyan:#9ED3F5; --x-teal:#9ED3F5; --x-coral:#FFB162; --x-orange:#FFB162;
-  --x-green:#23B26D; --x-red:#F0525C; --x-yellow:#FFC23D;
-  --x-good-wash:rgba(35,178,109,.16); --x-bad-wash:rgba(240,82,92,.15); --x-flag-wash:rgba(255,194,61,.14);
-  --x-good-ink:#7FE08A; --x-bad-ink:#FF8F96;
+  color-scheme:light;
+  --x-bg:#F6F0E3; --x-surface:#FFFCF5; --x-surface-2:#F1EADB; --x-ink:#16222D; --x-muted:#4A5663; --x-line:rgba(22,34,45,.1);
+  --x-stage:#FFFCF5; --x-stage-2:#F1EADB; --x-stage-3:#E2D8C4; --x-stage-ink:#16222D; --x-stage-muted:#4A5663; --x-stage-line:#CBBFA6;
+  --x-accent:#1D6896;
+  --x-violet:#1D6896; --x-pink:#1D6896; --x-blue:#1D6896; --x-cyan:#1D6896; --x-teal:#1D6896; --x-coral:#FFB162; --x-orange:#FFB162;
+  --x-green:#2A7F3E; --x-red:#C0373F; --x-yellow:#6B4700;
+  --x-good-wash:rgba(42,127,62,.13); --x-bad-wash:rgba(192,55,63,.11); --x-flag-wash:rgba(255,194,61,.3);
+  --x-good-ink:#18552A; --x-bad-ink:#8A2529;
   --x-progress:#8FCBF0;
-  --x-primary:#8FCBF0; --x-primary-hover:#ABD9F6; --x-primary-on:#8FCBF0; --x-primary-edge:#8FCBF0; --x-primary-solid:#8FCBF0;
+  --x-primary:#8FCBF0; --x-primary-hover:#7ABFE9; --x-primary-on:#8FCBF0; --x-primary-edge:#8FCBF0; --x-primary-solid:#8FCBF0;
   --x-on-primary:#0A1A26; /* text on baby-blue fills */
   --x-glass:none;
   --x-good-fill:#8FCBF0;
-  --x-stage-fill:#171B21;
-  --x-page:#0B0E12;
+  --x-stage-fill:#FFFCF5;
+  --x-page:#F6F0E3;
   --x-panel:none; --x-panel-shine:none;
   --x-r-sm:8px; --x-r-md:12px; --x-r-lg:16px; --x-r-xl:24px; --x-r-btn:999px; --x-r-pill:999px;
-  /* depth: a faint top highlight plus two soft near-black shadows (close and far) */
-  --x-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 1px 2px rgba(0,0,0,.4),0 10px 28px -8px rgba(0,0,0,.6);
-  --x-shadow-sm:inset 0 1px 0 rgba(255,255,255,.05),0 1px 2px rgba(0,0,0,.35),0 4px 12px -4px rgba(0,0,0,.5);
-  --x-shadow-lift:inset 0 1px 0 rgba(255,255,255,.07),0 2px 4px rgba(0,0,0,.4),0 20px 40px -12px rgba(0,0,0,.75);
-  --x-shadow-btn:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.45),0 6px 16px -6px rgba(143,203,240,.35);
+  /* depth: a soft white top highlight plus two soft warm shadows (close and far) */
+  --x-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 2px rgba(60,45,20,.08),0 10px 28px -10px rgba(60,45,20,.18);
+  --x-shadow-sm:inset 0 1px 0 rgba(255,255,255,.7),0 1px 2px rgba(60,45,20,.07),0 4px 12px -5px rgba(60,45,20,.15);
+  --x-shadow-lift:inset 0 1px 0 rgba(255,255,255,.8),0 2px 4px rgba(60,45,20,.08),0 20px 40px -14px rgba(60,45,20,.28);
+  --x-shadow-btn:inset 0 1px 0 rgba(255,255,255,.45),0 1px 2px rgba(10,26,38,.15),0 6px 16px -6px rgba(29,104,150,.35);
   --x-shadow-stage:var(--x-shadow);
   --x-font:"Outfit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --x-display:var(--x-font);

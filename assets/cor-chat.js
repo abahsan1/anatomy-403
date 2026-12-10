@@ -15,10 +15,10 @@
 #cor-btn .lab span{color:#fff;font-weight:700}
 #cor-btn:hover .lab,#cor-btn:focus-visible .lab{max-width:220px;opacity:1;padding:0 10px 0 8px}
 #cor-btn img{flex:none;width:40px;height:40px;image-rendering:pixelated;transform-origin:50% 100%;animation:cor-idle 7s steps(1,end) infinite}
-#cor-btn::after{content:"";position:absolute;bottom:9px;right:18px;width:26px;height:4px;border-radius:50%;background:rgba(0,0,0,.35);z-index:-1}
+#cor-btn::after{content:"";position:absolute;bottom:9px;right:18px;width:26px;height:4px;border-radius:50%;background:rgba(60,45,20,.2);z-index:-1}
 @keyframes cor-idle{0.0%{transform:translateY(0) scale(1)}7.1%{transform:translateY(1px) scale(1.04,.95)}14.3%{transform:translateY(0) scale(1)}21.4%{transform:translateY(1px) scale(1.04,.95)}28.6%{transform:translateY(0) scale(1)}35.7%{transform:translateY(1px) scale(1.04,.95)}42.9%{transform:translateY(0) scale(1)}50.0%{transform:translateY(1px) scale(1.04,.95)}57.1%{transform:translateY(0) scale(1)}64.3%{transform:translateY(1px) scale(1.04,.95)}71.4%{transform:translateY(0) scale(1)}78.6%{transform:translateY(1px) scale(1.04,.95)}85.7%{transform:translateY(1px) scale(1.06,.92)}89%{transform:translateY(-5px) scale(.96,1.05)}92.8%{transform:translateY(-2px) scale(1)}96.4%{transform:translateY(1px) scale(1.05,.94)}100%{transform:translateY(0) scale(1)}}
 #cor-btn:focus-visible,.cor button:focus-visible,.cor textarea:focus-visible{outline:2px solid var(--x-ink);outline-offset:2px}
-.cor{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:max(20px,env(safe-area-inset-bottom,0px));z-index:61;width:min(380px,calc(100vw - 24px));height:min(600px,calc(100vh - 40px));display:flex;flex-direction:column;border-radius:var(--x-r-xl,24px);background:var(--x-surface);border:1px solid var(--x-line);color:var(--x-ink);font-family:var(--x-font,system-ui);box-shadow:0 24px 60px -24px rgba(0,0,0,.7);overflow:hidden}
+.cor{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:max(20px,env(safe-area-inset-bottom,0px));z-index:61;width:min(380px,calc(100vw - 24px));height:min(600px,calc(100vh - 40px));display:flex;flex-direction:column;border-radius:var(--x-r-xl,24px);background:var(--x-surface);border:1px solid var(--x-line);color:var(--x-ink);font-family:var(--x-font,system-ui);box-shadow:0 24px 60px -24px rgba(60,45,20,.35);overflow:hidden}
 .cor[hidden]{display:none}
 .cor-head{display:flex;align-items:center;gap:12px;padding:14px 14px 12px 16px;border-bottom:1px solid var(--x-line)}
 .cor-head img{width:40px;height:40px;image-rendering:pixelated;flex:none}
@@ -32,7 +32,7 @@
 .cor-m.err{align-self:flex-start;background:var(--x-bad-wash,rgba(240,82,92,.15));color:var(--x-bad-ink,#FF8F96)}
 .cor-m.wait{display:flex;gap:10px;align-items:center;padding:11px 14px}
 .cor-heart{flex:none;width:18px;height:16px;fill:var(--x-accent);animation:cor-beat 1.2s ease-in-out infinite}
-.cor-say{font-weight:600;background:linear-gradient(90deg,var(--x-muted) 0%,var(--x-muted) 40%,#fff 50%,var(--x-muted) 60%,var(--x-muted) 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:cor-shine 2s linear infinite;transition:opacity .25s ease}
+.cor-say{font-weight:600;background:linear-gradient(90deg,var(--x-muted) 0%,var(--x-muted) 40%,var(--x-ink) 50%,var(--x-muted) 60%,var(--x-muted) 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:cor-shine 2s linear infinite;transition:opacity .25s ease}
 @keyframes cor-beat{0%,40%,100%{transform:scale(1)}10%{transform:scale(1.22)}20%{transform:scale(1)}28%{transform:scale(1.12)}}
 @keyframes cor-shine{from{background-position:100% 0}to{background-position:-50% 0}}
 .cor-m.typing::after{content:"";display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-2px;background:var(--x-orange,#FFB162);animation:cor-caret 1s steps(1) infinite}

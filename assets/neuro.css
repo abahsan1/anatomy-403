@@ -4,7 +4,7 @@
 :root, :root:not([data-theme="light"]), :root[data-theme="dark"]{
   --bg:var(--x-bg); --surface:var(--x-surface); --fg:var(--x-ink); --muted:var(--x-muted); --line:var(--x-line);
   --accent:var(--x-ink); --accent-soft:var(--x-surface-2); --good:var(--x-green); --good-soft:var(--x-good-wash);
-  --bad:var(--x-red); --bad-soft:var(--x-bad-wash); --warn:var(--x-yellow); --plate:#FFFFFF; color-scheme:dark;
+  --bad:var(--x-red); --bad-soft:var(--x-bad-wash); --warn:var(--x-yellow); --plate:#FFFFFF; color-scheme:light;
   --f-display:var(--x-display); --f-body:var(--x-font); --f-mono:var(--x-font);
 }
 body{font-family:var(--x-font);-webkit-font-smoothing:antialiased;background:var(--x-bg)}
