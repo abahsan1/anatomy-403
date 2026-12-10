@@ -39,15 +39,15 @@
       t.setAttribute("x", lb.left - box.left); t.setAttribute("y", lb.top - box.top);
       t.setAttribute("dominant-baseline", "text-before-edge");
       t.setAttribute("style", `font:${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily};letter-spacing:${cs.letterSpacing}`);
-      const lw = lb.width, lh = lb.height, y0 = lb.top - box.top, k = words.length, soft = lh * 1.6;
-      ws.insertAdjacentHTML("afterbegin", `<defs><linearGradient id="il-g${k}" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset="${(1 - soft / (lw + soft)).toFixed(3)}" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="il-m${k}" maskUnits="userSpaceOnUse"><rect class="il-pen" x="${-(lw + soft)}" y="${y0 - lh}" width="${lw + soft}" height="${lh * 3}" fill="url(#il-g${k})"/></mask></defs>`);
+      const lw = lb.width, lh = lb.height, y0 = lb.top - box.top, k = words.length, soft = lh * 1.6, P = 8, W = lw + soft + 2 * P, tx = lb.left - box.left;
+      ws.insertAdjacentHTML("afterbegin", `<defs><linearGradient id="il-g${k}" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset="${(1 - soft / W).toFixed(3)}" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="il-m${k}" maskUnits="userSpaceOnUse"><rect class="il-pen" x="${tx + P - W}" y="${y0 - lh}" width="${W}" height="${lh * 3}" fill="url(#il-g${k})"/></mask></defs>`);
       // the font builds letters from overlapping pieces, so a stroke would draw the crossings inside them; instead the
       // outline is the filled glyph grown by a hair minus the glyph itself (#il-o), which leaves only the silhouette
       const g = document.createElementNS(NS, "g"), o = t.cloneNode(true);
       g.setAttribute("mask", `url(#il-m${k})`);
       o.setAttribute("class", "il-o"); o.setAttribute("filter", "url(#il-o)");
       g.append(o, t); ws.append(g);
-      words.push({ t, o, pen: ws.querySelector(`#il-m${k} .il-pen`), d: lw + soft + 2 });
+      words.push({ t, o, pen: ws.querySelector(`#il-m${k} .il-pen`), d: lw + soft });  // the pen ends P past both sides, so the outline's left edge is never clipped
     }
     ws.insertAdjacentHTML("afterbegin", `<defs><filter id="il-o" x="-5%" y="-20%" width="110%" height="140%"><feMorphology in="SourceGraphic" operator="dilate" radius=".45" result="d"/><feComposite in="d" in2="SourceAlpha" operator="out"/></filter></defs>`);
     ws.style.transformOrigin = "0 50%"; ws.style.transform = "scale(1.6)";
