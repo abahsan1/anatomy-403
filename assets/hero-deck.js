@@ -56,7 +56,7 @@
     const step = t => {
       const dt = Math.min((t - (last || t)) / 1000, 1 / 30); last = t;
       for (const k of ["x", "y"]) { const v = "v" + k; sp[v] += ((K * (sp["t" + k] - sp[k]) - C * sp[v]) / M) * dt; sp[k] += sp[v] * dt; }
-      root.style.transform = `rotateX(${sp.x.toFixed(2)}deg) rotateY(${sp.y.toFixed(2)}deg)`;
+      root.style.transform = `perspective(900px) rotateX(${sp.x.toFixed(2)}deg) rotateY(${sp.y.toFixed(2)}deg)`;
       const moving = Math.abs(sp.vx) + Math.abs(sp.vy) > 0.01 || Math.abs(sp.tx - sp.x) + Math.abs(sp.ty - sp.y) > 0.01;
       raf = moving ? requestAnimationFrame(step) : 0;
       if (!raf) { last = 0; if (!sp.tx && !sp.ty) root.style.transform = ""; }
