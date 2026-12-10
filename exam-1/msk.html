@@ -674,7 +674,7 @@ function renderFC(replay){
 document.addEventListener('keydown',e=>{
   if(st.mode!=='fc'||!$('#flash')||!$('#zoom').hidden||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable],.cor'))return;
-  if(e.key===' '){if(e.target.closest('button,a'))return;e.preventDefault();$('#flash').click()}
+  if(e.key===' '){if(e.target.closest&&e.target.closest('button,a'))return;e.preventDefault();$('#flash').click()}
   else if(e.key==='ArrowLeft'){e.preventDefault();$('#again').click()}
   else if(e.key==='ArrowRight'){e.preventDefault();$('#got').click()}
 });
