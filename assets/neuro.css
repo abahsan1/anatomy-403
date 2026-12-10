@@ -76,7 +76,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 
 /* fill in the blank and identification inputs */
 .card .fb-s input,.card .blank input{background:var(--x-stage-2);color:var(--x-stage-ink);border:2px solid transparent;border-radius:var(--x-r-sm);font-family:var(--x-font);font-weight:500}
-.card .fb-s input:focus,.card .blank input:focus{outline:none;border-color:var(--x-ink);box-shadow:0 0 0 3px rgba(31,181,168,.45)}
+.card .fb-s input:focus,.card .blank input:focus{outline:none;border-color:var(--x-ink);box-shadow:0 0 0 3px rgba(255,177,98,.45)}
 .card .fb-s input.ok,.card .blank input.ok{background:var(--x-good-wash);border-color:var(--x-green)}
 .card .fb-s input.no,.card .blank input.no{background:var(--x-bad-wash);border-color:var(--x-red)}
 .card .fb.ok{color:var(--x-good-ink)} .card .fb.no{color:var(--x-bad-ink)} .card .fb.near{color:var(--x-yellow)}
@@ -103,6 +103,6 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .card.done p{color:rgba(255,255,255,.82)}
 .card.done .btn{border-color:rgba(255,255,255,.4);background:transparent;color:#fff}
 .card.done .btn:hover:not(:disabled){border-color:#fff}
-.card.done .btn.primary{background:#fff;border-color:#fff;color:#0B4F49}
+.card.done .btn.primary{background:#fff;border-color:#fff;color:#6E3222}
 @media (max-width:520px){.card{padding:20px 16px;border-radius:var(--x-r-lg)}}
 @media (prefers-reduced-motion: reduce){.seg button,.chip,.card .opt,.card .xbtn,.btn{transition:none}}

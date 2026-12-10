@@ -1,25 +1,25 @@
-/* Anatomy 403 shared theme: Quizlet-style study app in black and a dark purple.
- * Indigo-black page, raised rounded panels (no glass, no glow), one bold geometric sans (Outfit),
- * solid pill buttons, filled answer tiles; one dark purple for actions, the current choice and progress.
+/* Anatomy 403 shared theme: dark study app in the MP072 palette (Abyssal Anchorfish Blue, Blue Fantastic,
+ * Palladian, Oatmeal, Burning Flame, Truffle Trouble). Navy page, raised blue-grey panels, one bold sans (Outfit),
+ * solid pill buttons in Truffle Trouble, Burning Flame for highlights and progress.
  * Meaning colours: green = right, red = wrong or crossed out, yellow = flagged.
- * The old token names stay so every page keeps working; the old bright accents all point at the one purple. */
+ * The old token names stay so every page keeps working; the old bright accents all point at Burning Flame. */
 @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap");
 
 :root,:root[data-theme="light"],:root[data-theme="dark"]{
   color-scheme:dark;
-  --x-bg:#0C0B0F; --x-surface:#19171D; --x-surface-2:#24212A; --x-ink:#F5F3F0; --x-muted:#ADA8B3; --x-line:rgba(255,255,255,.07);
-  --x-stage:#19171D; --x-stage-2:#24212A; --x-stage-3:#2F2B36; --x-stage-ink:#F5F3F0; --x-stage-muted:#ADA8B3; --x-stage-line:rgba(255,255,255,.18);
-  --x-accent:#5FD9CC;
-  --x-violet:#5FD9CC; --x-pink:#5FD9CC; --x-blue:#5FD9CC; --x-cyan:#5FD9CC; --x-teal:#5FD9CC; --x-coral:#FF8A3D; --x-orange:#FF8A3D;
+  --x-bg:#1B2632; --x-surface:#2C3B4D; --x-surface-2:#36485E; --x-ink:#EEE9DF; --x-muted:#C9C1B1; --x-line:rgba(255,255,255,.07);
+  --x-stage:#2C3B4D; --x-stage-2:#36485E; --x-stage-3:#435670; --x-stage-ink:#EEE9DF; --x-stage-muted:#C9C1B1; --x-stage-line:rgba(255,255,255,.18);
+  --x-accent:#FFB162;
+  --x-violet:#FFB162; --x-pink:#FFB162; --x-blue:#FFB162; --x-cyan:#FFB162; --x-teal:#FFB162; --x-coral:#FFB162; --x-orange:#FFB162;
   --x-green:#4CC35A; --x-red:#F0525C; --x-yellow:#FFC23D;
   --x-good-wash:rgba(76,195,90,.16); --x-bad-wash:rgba(240,82,92,.15); --x-flag-wash:rgba(255,194,61,.14);
   --x-good-ink:#7FE08A; --x-bad-ink:#FF8F96;
-  --x-progress:#1FB5A8;
-  --x-primary:#0B7F76; --x-primary-hover:#0E9186; --x-primary-on:#0B7F76; --x-primary-edge:#0B7F76; --x-primary-solid:#0B7F76;
+  --x-progress:#FFB162;
+  --x-primary:#A35139; --x-primary-hover:#B45E44; --x-primary-on:#A35139; --x-primary-edge:#A35139; --x-primary-solid:#A35139;
   --x-glass:none;
-  --x-good-fill:#0B7F76;
-  --x-stage-fill:#19171D;
-  --x-page:#0C0B0F;
+  --x-good-fill:#A35139;
+  --x-stage-fill:#2C3B4D;
+  --x-page:#1B2632;
   --x-panel:none; --x-panel-shine:none;
   --x-r-sm:8px; --x-r-md:12px; --x-r-lg:16px; --x-r-xl:24px; --x-r-btn:999px; --x-r-pill:999px;
   --x-shadow:none; --x-shadow-sm:none; --x-shadow-btn:none; --x-shadow-stage:none;
