@@ -46,14 +46,14 @@
 .cor-form button{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--x-primary);color:var(--x-on-primary);font:600 .95rem var(--x-font,system-ui);cursor:pointer}
 .cor-form button:disabled{opacity:.5;cursor:default}
 @media (prefers-reduced-motion: reduce){#cor-btn,#cor-btn .lab{transition:none}#cor-btn img{animation:none}.cor-heart,.cor-say{animation:none}.cor-say{color:var(--x-muted);background:none}.cor-m.typing::after{animation:none}.cor-w{animation:none}}
-#cor-btn .cor-fire{position:absolute;right:7px;bottom:12px;width:48px;height:59px;z-index:-1;transform-origin:50% 100%;opacity:0;transform:scale(.3);transition:opacity .25s ease,transform .45s cubic-bezier(0.34,1.56,0.64,1);pointer-events:none}
+#cor-btn .cor-fire{position:absolute;right:-7px;top:-30px;width:30px;height:37px;z-index:1;transform-origin:50% 100%;opacity:0;transform:scale(.3);transition:opacity .25s ease,transform .45s cubic-bezier(0.34,1.56,0.64,1);pointer-events:none}
 #cor-btn.lit .cor-fire{opacity:1;transform:scale(1)}
 #cor-btn .cor-fire .fb{opacity:0}
 #cor-btn.lit .cor-fire .fa{animation:cor-fa .36s steps(1,end) infinite}
 #cor-btn.lit .cor-fire .fb{animation:cor-fb .36s steps(1,end) infinite}
 @keyframes cor-fa{50%{opacity:0}}
 @keyframes cor-fb{50%{opacity:1}}
-#cor-btn .cor-streak{position:absolute;top:-8px;right:-4px;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--x-coral);color:var(--x-on-coral);font:800 .78rem/24px var(--x-font,system-ui);text-align:center;box-shadow:0 2px 6px rgba(60,45,20,.25);opacity:0;transform:scale(.4);transition:opacity .2s ease,transform .35s cubic-bezier(0.34,1.56,0.64,1)}
+#cor-btn .cor-streak{position:absolute;z-index:2;top:-8px;right:-4px;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--x-coral);color:var(--x-on-coral);font:800 .78rem/24px var(--x-font,system-ui);text-align:center;box-shadow:0 2px 6px rgba(60,45,20,.25);opacity:0;transform:scale(.4);transition:opacity .2s ease,transform .35s cubic-bezier(0.34,1.56,0.64,1)}
 #cor-btn.lit .cor-streak{opacity:1;transform:scale(1)}
 @media (prefers-reduced-motion: reduce){#cor-btn.lit .cor-fire .fa,#cor-btn.lit .cor-fire .fb{animation:none}#cor-btn .cor-fire,#cor-btn .cor-streak{transition:none}}`;
   document.head.appendChild(css);
@@ -142,7 +142,7 @@
   btn.addEventListener("click", () => toggle(!panel || panel.hidden));
 
   // Answer streaks: the quiz pages announce every first-try answer (a403-answer). Three right in a row
-  // lights a pixel fire behind Cor with the count beside him; a miss puts it out. Kept for the browser tab.
+  // shows the count beside Cor with a pixel fire burning out of it; a miss puts it out. Kept for the browser tab.
   const SKEY = "a403-streak", LIT = 3, count = btn.querySelector(".cor-streak");
   let streak = +(sessionStorage.getItem(SKEY) || 0);
   function showStreak(bump) {
