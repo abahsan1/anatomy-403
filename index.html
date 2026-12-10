@@ -255,11 +255,9 @@ html.intro-fly .nav .brand{opacity:0}
 html:not(.intro):not(.intro-fly) #intro{display:none}
 #intro .il-bg{position:absolute;inset:0;background:radial-gradient(28% 30% at 50% 50%,var(--x-glow),transparent 75%),radial-gradient(55% 55% at 50% 50%,var(--x-glow-2),transparent 70%),var(--x-page)}
 #intro .intro-logo svg{filter:drop-shadow(0 0 3px color-mix(in srgb,currentColor 55%,transparent)) drop-shadow(0 0 10px color-mix(in srgb,currentColor 25%,transparent))}
-#intro .il-fill{text-shadow:0 0 12px color-mix(in srgb,currentColor 30%,transparent)}
 #intro .intro-logo{position:absolute;left:0;top:0;transform-origin:0 0;color:var(--x-ink);pointer-events:none;will-change:transform}
-#intro .il-w{position:relative;display:block}
-#intro .il-out{display:block;color:transparent;-webkit-text-stroke:.6px var(--x-ink)}
-#intro .il-fill{position:absolute;inset:0;opacity:0}
+#intro .il-w{display:block;overflow:visible;filter:drop-shadow(0 0 3px color-mix(in srgb,currentColor 45%,transparent))}
+#intro .il-w text{fill:currentColor;fill-opacity:0;stroke:currentColor;stroke-width:.55px;stroke-linejoin:round;stroke-dasharray:90;stroke-dashoffset:90}
 
 /* Hero depth: a warm light behind the deck, a halftone dot screen that fades in toward the cards, and a vignette toward the edges (pseudo-elements, never animated) */
 .hero{isolation:isolate}

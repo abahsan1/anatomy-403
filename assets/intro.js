@@ -25,8 +25,24 @@
   const wordEl = brand.querySelector("span"), word = wordEl.innerHTML;
   logo.append(svg);
   // phones show only the icon in the header, so draw only what will land
-  if (getComputedStyle(wordEl).display !== "none")
-    logo.insertAdjacentHTML("beforeend", `<span class="il-w"><span class="il-out">${word}</span><span class="il-fill">${word}</span></span>`);
+  // The wordmark is redrawn as SVG text laid over the header's own two lines, so its letter outlines can be traced.
+  let words = [];
+  if (getComputedStyle(wordEl).display !== "none") {
+    const box = wordEl.getBoundingClientRect(), cs = getComputedStyle(wordEl), NS = "http://www.w3.org/2000/svg";
+    const ws = document.createElementNS(NS, "svg");
+    ws.setAttribute("class", "il-w"); ws.setAttribute("width", box.width); ws.setAttribute("height", box.height);
+    ws.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`); ws.setAttribute("overflow", "visible");
+    for (const node of [...wordEl.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim())) {
+      const r = document.createRange(); r.selectNodeContents(node); const lb = r.getBoundingClientRect();
+      const t = document.createElementNS(NS, "text");
+      t.textContent = node.textContent.trim();
+      t.setAttribute("x", lb.left - box.left); t.setAttribute("y", lb.top - box.top);
+      t.setAttribute("dominant-baseline", "text-before-edge");
+      t.setAttribute("style", `font:${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily};letter-spacing:${cs.letterSpacing}`);
+      ws.append(t); words.push(t);
+    }
+    logo.append(ws);
+  }
   const bg = document.createElement("div");
   bg.className = "il-bg";
   ov.append(bg, logo);
@@ -49,10 +65,11 @@
   go(ring, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 850, easing: "cubic-bezier(.4,0,.2,1)" });
   go(trace, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 800, delay: 380, easing: "cubic-bezier(.4,0,.2,1)" });
   // 2. the wordmark rises in as an outline, then fills
-  if (logo.querySelector(".il-w")) {
-    go(logo.querySelector(".il-out"), [{ opacity: 0, transform: "translateY(.25em)" }, { opacity: 1, transform: "none" }], { duration: 700, delay: 200, easing: "cubic-bezier(.16,1,.3,1)" });
-    go(logo.querySelector(".il-fill"), [{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 1000 });
-  }
+  // trace each line's letter outlines (the dash runs around every glyph), then fill them in
+  words.forEach((t, i) => {
+    go(t, [{ strokeDashoffset: 90 }, { strokeDashoffset: 0 }], { duration: 900, delay: 250 + i * 220, easing: "cubic-bezier(.45,0,.25,1)" });
+    go(t, [{ fillOpacity: 0 }, { fillOpacity: 1 }], { duration: 420, delay: 1080 + i * 80 });
+  });
   // 3. fly into the header while the page fades in behind
   setTimeout(() => {
     if (done) return;
