@@ -156,18 +156,6 @@ body{background:var(--d-page);background-attachment:fixed;font-family:var(--d-fo
 .hero-copy{position:relative;z-index:2;min-width:0}
 .hello{margin:0 0 12px;font-size:1rem;color:var(--d-muted)}
 .hero h1{margin:0;font-family:var(--x-display);font-size:clamp(3.2rem,8vw,6.6rem);font-weight:700;letter-spacing:-0.03em;line-height:.98;color:var(--x-ink);overflow-wrap:break-word;min-width:0}
-.resume{display:block;max-width:540px;margin-top:36px;padding:20px 22px;border-radius:22px;background:var(--x-stage-fill);border:1px solid var(--d-line);color:var(--x-ink);text-decoration:none;transition:border-color .25s var(--x-ease)}
-.resume:hover{border-color:rgba(22,34,45,.25)}
-.resume .k{display:block;font-size:.88rem;color:var(--d-muted)}
-.resume .t{display:block;margin-top:4px;font-family:var(--x-display);font-size:clamp(1.3rem,2.4vw,1.6rem);font-weight:500;letter-spacing:-0.01em;line-height:1.25}
-.resume .m{display:block;margin-top:4px;font-size:.95rem;color:var(--x-muted)}
-.resume .row{display:flex;align-items:center;gap:16px;margin-top:16px}
-.resume .tr{flex:1;height:6px;border-radius:999px;background:var(--x-surface-2);overflow:hidden}
-.resume .tr i{display:block;height:100%;border-radius:inherit;background:var(--x-progress);transform-origin:left;transform:scaleX(var(--p,0))}
-.resume .note{flex:1;font-size:.88rem;color:var(--d-muted)}
-.resume .go{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 18px 0 22px;border-radius:var(--x-r-btn);background:var(--x-primary);border:1px solid var(--x-primary);color:var(--x-on-primary);font-weight:500;font-size:.92rem}
-.resume .go svg{width:16px;height:16px}
-.resume:hover .go,.frame .acct:hover{background:var(--x-primary-hover)}
 .hero-act{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
 .pill{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 22px;border-radius:var(--x-r-btn);text-decoration:none;font:500 .95rem var(--d-font);cursor:pointer;transition:border-color .25s var(--x-ease)}
 .pill.ghost{border:1px solid var(--x-stage-line);background:transparent;color:var(--x-ink)}
@@ -284,7 +272,6 @@ body{background:var(--d-page);background-attachment:fixed;font-family:var(--d-fo
   <div class="hero-copy">
     <p class="hello">Anatomy 403 practice</p>
     <h1 id="hero-h">Welcome.</h1>
-    <a class="resume" id="resume" href="/exam-3/cardio"><span class="k">Start here</span><span class="t">Exam 3</span></a>
     <div class="hero-act" id="hero-act"><a class="pill ghost" href="#dash">All lectures</a></div>
   </div>
   <div class="count" id="count">
@@ -394,13 +381,6 @@ body{background:var(--d-page);background-attachment:fixed;font-family:var(--d-fo
 
     // continue: the most recently studied set, named; else the first lecture of the current exam
     const recent=S.filter(x=>x.s.pos).sort((a,b)=>b.s.last-a.s.last)[0];
-    {const r=$("resume"),ARW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-     if(recent){const {e,s}=recent,p=s.pos,done=p.i>=p.n;
-       const sc=p.unit==="card"?(p.got?" · "+p.got+" got it":""):p.answered?" · "+p.right+" of "+p.answered+" right":"";
-       r.href=href(e,s.lec);
-       r.innerHTML=`<span class="k">${done?"You finished this set":"Continue where you left off"}</span><span class="t">Exam ${e.n} · ${esc(lecName(e,s.lec))}</span><span class="m">${MODE[s.mode]} · ${done?"all "+p.n+" "+p.unit+"s done":p.unit+" "+(p.i+1)+" of "+p.n}${sc}</span><span class="row"><span class="tr" role="progressbar" aria-label="Progress through this set" aria-valuemin="0" aria-valuemax="${p.n}" aria-valuenow="${p.i}"><i style="--p:${p.n?p.i/p.n:0}"></i></span><span class="go">${done?"Results":"Continue"}${ARW}</span></span>`;}
-     else{const e=cur.e,L=ready(e)[0];r.href=href(e,L.n);
-       r.innerHTML=`<span class="k">Start here</span><span class="t">Exam ${e.n} · ${esc(lecName(e,L.n))}</span><span class="m">${esc(items(L))}</span><span class="row"><span class="note">Answers you miss turn into flashcards.</span><span class="go">Start${ARW}</span></span>`;}}
     // jump back in: the last set, with how far through it you are
     {const j=$("jump"),h=$("jump-h");j.hidden=h.hidden=!recent;
      if(recent){const {e,s}=recent,p=s.pos,done=Math.min(p.i,p.n),pct=p.n?done/p.n*100:0,good=p.unit==="card"?(p.got||0):(p.right||0),gp=p.n?Math.min(good,done)/p.n*100:0;
