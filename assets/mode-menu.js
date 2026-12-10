@@ -64,11 +64,13 @@
 .mode-btn .chev{width:18px;height:18px;margin-left:4px;transition:transform .25s var(--x-ease)}
 .mode-menu.open .mode-btn .chev{transform:rotate(180deg)}
 .mode-menu .seg{position:absolute!important;top:calc(100% + 8px);left:0;z-index:40;display:flex!important;flex-direction:column;gap:2px;min-width:250px;padding:6px!important;background:var(--x-surface)!important;border:1px solid var(--x-line)!important;border-radius:16px!important;box-shadow:var(--x-shadow-lift,0 14px 34px rgba(60,45,20,.18));opacity:0;visibility:hidden;transform:translateY(-6px) scale(.98);transform-origin:top left;transition:opacity .18s var(--x-ease),transform .18s var(--x-ease),visibility 0s .18s}
-.mode-menu.open .seg{opacity:1;visibility:visible;transform:none;transition:opacity .18s var(--x-ease),transform .18s var(--x-ease)}
+.mode-menu.open .seg{opacity:1;visibility:visible;transform:translateZ(200px);transition:opacity .18s var(--x-ease),transform .18s var(--x-ease)}
 .mode-menu .seg button{display:flex!important;align-items:center;gap:12px;text-align:left;padding:11px 14px!important;border-radius:10px!important;font:600 1rem var(--x-font)!important;color:var(--x-ink)!important;background:transparent!important}
 .mode-menu .seg button[hidden]{display:none!important}
 .mode-menu .seg button:hover,.mode-menu .seg button:focus-visible{background:var(--x-surface-2)!important;outline:none}
 .mode-menu .seg button[aria-pressed="true"]{background:var(--x-surface-2)!important;color:var(--x-accent)!important}
+/* phones: the sidebar sits above the page, so the open menu covers the flashcard; translateZ keeps Safari from drawing the card's 3D flip over it */
+@media (max-width:899px){.side{position:relative;z-index:6}}
 @media (prefers-reduced-motion:reduce){.mode-menu .seg,.mode-btn .chev{transition:none}}`;
   document.head.append(css);
 })();
