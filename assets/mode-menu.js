@@ -24,7 +24,8 @@
   btn.setAttribute("aria-controls", "mode-list");
   seg.parentNode.insertBefore(wrap, seg);
   wrap.append(btn, seg);
-  seg.querySelectorAll("button").forEach(b => b.insertAdjacentHTML("afterbegin", ICON[b.id] || ""));
+  // the label sits in its own span so code that renames a mode (the owner's Identification loader) keeps the icon
+  seg.querySelectorAll("button").forEach(b => { const t = b.textContent.trim(); b.innerHTML = (ICON[b.id] || "") + `<span class="ml">${t}</span>`; });
 
   const label = () => {
     const cur = seg.querySelector('[aria-pressed="true"]') || seg.querySelector("button");
@@ -50,7 +51,7 @@
       e.preventDefault();
     }
   });
-  new MutationObserver(label).observe(seg, { attributes: true, subtree: true, attributeFilter: ["aria-pressed"] });
+  new MutationObserver(label).observe(seg, { attributes: true, subtree: true, characterData: true, childList: true, attributeFilter: ["aria-pressed"] });
   label();
 
   const css = document.createElement("style");

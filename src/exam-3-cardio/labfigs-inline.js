@@ -5,7 +5,7 @@
   const OWN="a1be1e0f-896a-49c9-b997-a06979110fae";let started=false;
   async function tok(){const sb=await window.a403Sync.client();const {data}=await sb.auth.getSession();return data.session&&data.session.access_token}
   const btn=()=>document.getElementById("m-id");
-  const label=t=>{const b=btn();if(b)b.textContent=t};
+  const label=t=>{const b=btn();if(!b)return;const s=b.querySelector(".ml");if(s)s.textContent=t;else b.textContent=t};
   async function go(u){
     if(started||!u||u.id!==OWN)return;started=true;
     const b=btn();if(b){b.hidden=false;b.disabled=true}

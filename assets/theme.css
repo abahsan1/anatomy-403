@@ -34,6 +34,27 @@
   --x-display:var(--x-font);
   --x-ease:cubic-bezier(0.16,1,0.3,1);
 }
+/* Dark mode, chosen with the sun/moon button (assets/theme-toggle.js): deep navy, same baby blue and coral. */
+:root[data-theme="dark"]{
+  --x-bg:#0E1726; --x-page:#0E1726; --x-surface:#172338; --x-surface-2:#1F2D47; --x-ink:#E8EEF7; --x-muted:#A6B4CA; --x-line:rgba(232,238,247,.12);
+  --x-stage:#172338; --x-stage-2:#1F2D47; --x-stage-3:#2A3A57; --x-stage-ink:#E8EEF7; --x-stage-muted:#A6B4CA; --x-stage-line:#3A4C6E; --x-stage-fill:#172338;
+  --x-accent:#8FCBF0; --x-violet:#8FCBF0; --x-pink:#8FCBF0; --x-blue:#8FCBF0; --x-cyan:#8FCBF0; --x-teal:#8FCBF0;
+  --x-green:#4CC170; --x-red:#F27C85; --x-yellow:#F4A57F;
+  --x-good-wash:rgba(76,193,112,.16); --x-bad-wash:rgba(242,124,133,.15); --x-flag-wash:rgba(240,138,93,.2);
+  --x-good-ink:#86DB9E; --x-bad-ink:#FF9EA4; --x-primary-hover:#A7D7F4;
+  --x-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 1px 2px rgba(0,0,0,.3),0 10px 28px -10px rgba(0,0,0,.55);
+  --x-shadow-sm:inset 0 1px 0 rgba(255,255,255,.04),0 1px 2px rgba(0,0,0,.28),0 4px 12px -5px rgba(0,0,0,.45);
+  --x-shadow-lift:inset 0 1px 0 rgba(255,255,255,.06),0 2px 4px rgba(0,0,0,.3),0 20px 40px -14px rgba(0,0,0,.65);
+  --x-shadow-btn:inset 0 1px 0 rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.3),0 6px 16px -6px rgba(0,0,0,.5);
+}
+html:root[data-theme="dark"]{color-scheme:dark}
+.theme-btn{display:inline-grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;border:1px solid var(--x-line);background:var(--x-surface);color:var(--x-ink);cursor:pointer;box-shadow:var(--x-shadow-sm);transition:background-color .2s var(--x-ease),transform .2s var(--x-ease)}
+.theme-btn:hover{background:var(--x-surface-2);transform:rotate(-12deg)}
+.theme-btn:focus-visible{outline:3px solid var(--x-accent);outline-offset:3px}
+.theme-btn svg{width:20px;height:20px}
+.xback+.theme-btn{margin-left:8px;vertical-align:top}
+html.theme-anim,html.theme-anim *{transition:background-color .35s ease,border-color .35s ease,color .35s ease!important}
+@media (prefers-reduced-motion:reduce){.theme-btn{transition:none}.theme-btn:hover{transform:none}}
 html{background:var(--x-bg)}
 html body{background:transparent;-webkit-font-smoothing:antialiased}
 ::selection{background:var(--x-primary);color:var(--x-on-primary)}
