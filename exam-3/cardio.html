@@ -69,6 +69,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .btn:disabled{opacity:.45;cursor:default}
 .spacer{flex:1}
 /* identification */
+.idnav{margin-top:20px;padding-top:18px;border-top:1px solid var(--x-line,rgba(255,255,255,.07))}
 .fig-title{font-family:var(--f-display);font-weight:600;font-size:1.2rem;margin:4px 0 12px}
 .plate{background:var(--plate);border-radius:10px;padding:6px;border:1px solid var(--line)}
 .plate img{display:block;width:100%;height:auto;border-radius:6px;cursor:zoom-in}
@@ -546,7 +547,8 @@ function renderID(replay){
   <div class="idgrid"><div class="figcol"><div class="plate"><img src="${IMG[f.img]}" alt="Lab image with numbered structures" id="figimg"></div>
   <p class="hint">Tap the image to enlarge. Type the structure for each number; spelling within a letter or two counts.</p></div>
   <div class="anscol"><div class="blanks">${f.answers.map(a=>`<label class="blank" for="b${a.n}"><span class="num">${a.n}</span><span class="fld"><input id="b${a.n}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"><div class="fb" id="fb${a.n}"></div></span></label>`).join('')}</div>
-  <div class="nav"><button class="btn primary" id="chk">Check</button><button class="btn" id="hint">Hint</button><button class="btn" id="rev">Show answers</button><span class="spacer"></span><button class="btn" id="prev" ${fig.i?'':'disabled'}>Back</button><button class="btn" id="nxt">Next figure</button></div></div></div></div>`;
+  <div class="nav"><button class="btn primary" id="chk">Check</button><button class="btn" id="hint">Hint</button><button class="btn" id="rev">Show answers</button></div></div></div>
+  <div class="nav idnav"><button class="btn" id="prev" ${fig.i?'':'disabled'}>Back</button><span class="spacer"></span><button class="btn" id="nxt">Next figure</button></div></div>`;
   wireFlag(); $('#restart').onclick=()=>startID(true);
   $('#figimg').onclick=()=>{$('#zimg').src=IMG[f.img];$('#zoom').hidden=false};
   const ins=f.answers.map(a=>$('#b'+a.n));
