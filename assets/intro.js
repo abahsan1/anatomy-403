@@ -56,7 +56,7 @@
   const go = (el, kf, o) => { const a = el.animate(kf, { fill: "both", ...o }); anims.push(a); return a; };
   const ease = "cubic-bezier(.65,0,.35,1)";
   // centred at 3x; transform-origin 0 0 so the flight lands exactly on the header logo's box
-  const w = logo.offsetWidth, h = logo.offsetHeight, S = Math.min(4.2, innerWidth * 0.82 / w);
+  const w = logo.offsetWidth, h = logo.offsetHeight, S = Math.min(5.5, innerWidth * 0.82 / w);
   const from = `translate(${(innerWidth - w * S) / 2}px,${(innerHeight - h * S) / 2}px) scale(${S})`;
   logo.style.transform = from;
 
