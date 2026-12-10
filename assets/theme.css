@@ -1,7 +1,8 @@
 /* Anatomy 403 shared theme: light study app on cream with baby blue.
  * Cream page, warm white raised panels, one bold geometric sans (Outfit), solid pill buttons in baby blue
  * with dark text; a deeper blue for small labels and links so they stay readable on cream.
- * Meaning colours: green = right, red = wrong or crossed out, amber = flagged.
+ * Apricot coral (Cor's colour) for flags, "stressed in lecture" and Cor himself.
+ * Meaning colours: green = right, red = wrong or crossed out, coral = flagged.
  * The old token names stay so every page keeps working. */
 @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap");
 
@@ -10,9 +11,9 @@
   --x-bg:#F6F0E3; --x-surface:#FFFCF5; --x-surface-2:#F1EADB; --x-ink:#1B365D; --x-muted:#4A5D7A; --x-line:rgba(22,34,45,.1);
   --x-stage:#FFFCF5; --x-stage-2:#F1EADB; --x-stage-3:#E2D8C4; --x-stage-ink:#1B365D; --x-stage-muted:#4A5D7A; --x-stage-line:#CBBFA6;
   --x-accent:#1D6896;
-  --x-violet:#1D6896; --x-pink:#1D6896; --x-blue:#1D6896; --x-cyan:#1D6896; --x-teal:#1D6896; --x-coral:#FFB162; --x-orange:#FFB162;
-  --x-green:#2A7F3E; --x-red:#C0373F; --x-yellow:#6B4700;
-  --x-good-wash:rgba(42,127,62,.13); --x-bad-wash:rgba(192,55,63,.11); --x-flag-wash:rgba(255,194,61,.3);
+  --x-violet:#1D6896; --x-pink:#1D6896; --x-blue:#1D6896; --x-cyan:#1D6896; --x-teal:#1D6896; --x-coral:#F08A5D; --x-orange:#F08A5D;
+  --x-green:#2A7F3E; --x-red:#C0373F; --x-yellow:#9E4420; /* deep coral: flags, "stressed in lecture", near-misses */
+  --x-good-wash:rgba(42,127,62,.13); --x-bad-wash:rgba(192,55,63,.11); --x-flag-wash:rgba(240,138,93,.2);
   --x-good-ink:#18552A; --x-bad-ink:#8A2529;
   --x-progress:#8FCBF0;
   --x-primary:#8FCBF0; --x-primary-hover:#7ABFE9; --x-primary-on:#8FCBF0; --x-primary-edge:#8FCBF0; --x-primary-solid:#8FCBF0;

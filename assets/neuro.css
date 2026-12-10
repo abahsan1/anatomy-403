@@ -23,7 +23,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .chip:hover:not(:disabled){background:var(--x-surface-2)}
 .chip[aria-pressed="true"]{background:var(--x-primary);border-color:var(--x-primary);color:var(--x-on-primary)}
 .chip.fchip{border-color:transparent;background:var(--x-flag-wash);color:var(--x-yellow);font-weight:600}
-.chip.fchip[aria-pressed="true"]{background:var(--x-yellow);border-color:var(--x-yellow);color:#1A1300}
+.chip.fchip[aria-pressed="true"]{background:var(--x-coral);border-color:var(--x-coral);color:var(--x-on-primary)}
 .meta{font-family:var(--x-font);font-weight:500;letter-spacing:0;font-size:.82rem}
 .meta .score b{font-weight:700}
 .progress{height:6px;border-radius:999px;background:var(--x-surface-2)}
