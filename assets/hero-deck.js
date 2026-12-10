@@ -23,7 +23,7 @@
     if (busy) return;
     const inner = card.querySelector(".in"), ease = "cubic-bezier(0.16,1,0.3,1)";
     const ghost = document.createElement("div");
-    ghost.className = "ghost"; ghost.setAttribute("aria-hidden", "true");
+    ghost.className = "tuck"; ghost.setAttribute("aria-hidden", "true");
     const copy = ghost.appendChild(inner.cloneNode(true));
     if (card.getAttribute("aria-pressed") === "true") copy.style.transform = "rotateY(180deg)"; // keep showing the answer side
     inner.style.transition = "none"; card.setAttribute("aria-pressed", "false");
