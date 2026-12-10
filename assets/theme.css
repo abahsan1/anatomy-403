@@ -97,11 +97,11 @@ html body{background:transparent;-webkit-font-smoothing:antialiased}
 /* Motion shared by every page: sections rise in once on load; reduced motion keeps them still. */
 @keyframes x-rise{from{opacity:0;transform:translateY(14px)}}
 /* hero light and depth. Declared on :root only (not in the cream-panel blocks) so dark-mode cream cards still get the dark values. */
-:root{--x-glow:rgba(255,253,246,.9);--x-glow-2:rgba(126,26,33,.07);--x-vignette:rgba(90,60,30,.09);--x-grain:.05;
+:root{--x-glow:rgba(255,253,246,.9);--x-glow-2:rgba(126,26,33,.07);--x-vignette:rgba(90,60,30,.09);
   --x-deck-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 4px rgba(60,45,20,.08),0 18px 34px -16px rgba(60,45,20,.22),0 46px 70px -30px rgba(90,30,30,.3);
   --x-deck-shadow-2:0 2px 4px rgba(60,45,20,.06),0 16px 30px -16px rgba(60,45,20,.2);
   --x-deck-shadow-3:0 1px 2px rgba(60,45,20,.05),0 10px 20px -12px rgba(60,45,20,.16)}
-:root[data-theme="dark"]{--x-glow:rgba(150,44,52,.55);--x-glow-2:rgba(242,211,168,.06);--x-vignette:rgba(12,2,3,.55);--x-grain:.07;
+:root[data-theme="dark"]{--x-glow:rgba(128,34,42,.42);--x-glow-2:rgba(242,211,168,.06);--x-vignette:rgba(12,2,3,.55);
   --x-deck-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(242,211,168,.35),0 2px 4px rgba(0,0,0,.3),0 20px 36px -16px rgba(0,0,0,.5),0 50px 80px -30px rgba(0,0,0,.65);
   --x-deck-shadow-2:0 2px 4px rgba(0,0,0,.25),0 18px 34px -16px rgba(0,0,0,.45);
   --x-deck-shadow-3:0 1px 2px rgba(0,0,0,.2),0 12px 24px -12px rgba(0,0,0,.4)}
