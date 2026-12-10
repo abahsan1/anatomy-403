@@ -30,11 +30,11 @@
 .cor-m.u{align-self:flex-end;background:var(--x-primary,#A35139);color:#fff;border-bottom-right-radius:6px}
 .cor-m.a{align-self:flex-start;background:var(--x-surface-2,#36485E);border-bottom-left-radius:6px}
 .cor-m.err{align-self:flex-start;background:var(--x-bad-wash,rgba(240,82,92,.15));color:var(--x-bad-ink,#FF8F96)}
-.cor-m.wait{display:flex;gap:5px;align-items:center;padding:14px 16px}
-.cor-m.wait i{width:7px;height:7px;border-radius:50%;background:var(--x-accent,#FFB162);animation:cor-dot 1.1s cubic-bezier(.16,1,.3,1) infinite}
-.cor-m.wait i:nth-child(2){animation-delay:.15s}.cor-m.wait i:nth-child(3){animation-delay:.3s}
-.cor-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@keyframes cor-dot{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-5px);opacity:1}}
+.cor-m.wait{display:flex;gap:10px;align-items:center;padding:11px 14px}
+.cor-heart{flex:none;width:18px;height:16px;fill:var(--x-accent,#FFB162);animation:cor-beat 1.2s ease-in-out infinite}
+.cor-say{font-weight:600;background:linear-gradient(90deg,var(--x-muted,#C9C1B1) 0%,var(--x-muted,#C9C1B1) 40%,#fff 50%,var(--x-muted,#C9C1B1) 60%,var(--x-muted,#C9C1B1) 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:cor-shine 2s linear infinite;transition:opacity .25s ease}
+@keyframes cor-beat{0%,40%,100%{transform:scale(1)}10%{transform:scale(1.22)}20%{transform:scale(1)}28%{transform:scale(1.12)}}
+@keyframes cor-shine{from{background-position:100% 0}to{background-position:-50% 0}}
 .cor-m.typing::after{content:"";display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-2px;background:var(--x-orange,#FFB162);animation:cor-caret 1s steps(1) infinite}
 @keyframes cor-caret{50%{opacity:0}}
 .cor-w{animation:cor-in .35s ease-out}
@@ -45,7 +45,7 @@
 .cor-form textarea:focus{outline:none;border-color:var(--x-primary,#A35139)}
 .cor-form button{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--x-primary,#A35139);color:#fff;font:600 .95rem var(--x-font,system-ui);cursor:pointer}
 .cor-form button:disabled{opacity:.5;cursor:default}
-@media (prefers-reduced-motion: reduce){#cor-btn,#cor-btn .lab{transition:none}#cor-btn img{animation:none}.cor-m.wait i{animation:none;opacity:.8}.cor-m.typing::after{animation:none}.cor-w{animation:none}}`;
+@media (prefers-reduced-motion: reduce){#cor-btn,#cor-btn .lab{transition:none}#cor-btn img{animation:none}.cor-heart,.cor-say{animation:none}.cor-say{color:var(--x-muted,#C9C1B1);background:none}.cor-m.typing::after{animation:none}.cor-w{animation:none}}`;
   document.head.appendChild(css);
 
   const btn = document.createElement("button");
@@ -108,7 +108,16 @@
     if (!text || busy) return;
     busy = true; send.disabled = true; ta.value = ""; ta.style.height = "";
     msgs.push({ role: "user", content: text }); render();
-    const wait = bubble("a wait", ""); wait.innerHTML = '<span class="cor-sr">Cor is thinking</span><i></i><i></i><i></i>'; wait.setAttribute("role", "status"); log.scrollTop = log.scrollHeight;
+    const wait = bubble("a wait", "");
+    // thinking: a pixel heart beating lub-dub beside a shimmering status that cycles through what Cor is doing
+    wait.innerHTML = '<svg class="cor-heart" viewBox="0 0 7 6" aria-hidden="true" shape-rendering="crispEdges"><rect x="1" y="0" width="1" height="1"/><rect x="2" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="1" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/></svg><span class="cor-say">Thinking</span>'; wait.setAttribute("role", "status");
+    const say = wait.querySelector(".cor-say"), steps = ["Thinking", "Checking the slides", "Reading the lecture", "Tracing the anatomy", "Putting it together"];
+    let step = 0;
+    const cycle = setInterval(() => {
+      if (!wait.isConnected) return clearInterval(cycle);
+      say.style.opacity = 0;
+      setTimeout(() => { say.textContent = steps[step = (step + 1) % steps.length]; say.style.opacity = 1; }, 250);
+    }, 2200); log.scrollTop = log.scrollHeight;
     try {
       const r = await fetch("/api/cor", { method: "POST", cache: "no-store",
         headers: { "content-type": "application/json", authorization: "Bearer " + await token() },
