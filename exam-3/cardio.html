@@ -105,6 +105,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .flash .ans{font-family:var(--f-display);font-weight:700;font-size:1.35rem;color:var(--accent)}
 .flash .why{font-size:.95rem}
 .flash .plate img{cursor:zoom-in}
+.fc3d{perspective:1600px;cursor:pointer;margin:14px 0;border-radius:var(--x-r-lg,20px)}
+.fc3d:focus-visible{outline:3px solid var(--x-accent);outline-offset:4px}
+.fc-inner{display:grid;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.7,.2,1)}
+.fc3d.on .fc-inner{transform:rotateY(180deg)}
+.fc-face{grid-area:1/1;margin:0!important;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.fc-b{transform:rotateY(180deg);justify-content:center}
+.fc-b .ans{font-size:1.6rem}
+@media (hover:hover){.fc3d:hover .fc-inner{transform:translateY(-3px)}.fc3d.on:hover .fc-inner{transform:rotateY(180deg) translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.fc-inner{transition:none}}
 .nav .again{border-color:var(--bad);color:var(--bad)}
 .nav .got{border-color:var(--good);color:var(--good)}
 .lo{margin:10px 0 0;font-size:.8rem;color:var(--muted);line-height:1.4}
@@ -760,14 +769,16 @@ function renderFC(replay){
     back=`<div class="ans">${esc(c.a.a)}</div>`;}
   view.innerHTML=srcChips()+`<div class="meta"><span>Card ${fc.i+1} of ${n} · ${restartBtn}</span><span class="score">${left} left · <b>${fc.got}</b> got it</span></div>
   <div class="progress"><i style="width:${fc.i/n*100}%"></i></div>
-  <div class="card flash" id="flash" tabindex="0" role="button" aria-label="Flip card"><span class="tag">${tag}</span>${front}
-   <div class="fmt"><span class="fl">Answer format</span><span>${esc(fmtHint(c))}</span></div>
-   <div class="back" id="back" hidden>${back}</div><div class="tapnote" id="tapnote">Tap the card to see the answer</div></div>
+  <div class="fc3d" id="flash" tabindex="0" role="button" aria-label="Flip card to see the answer"><div class="fc-inner">
+   <div class="card flash fc-face fc-f"><span class="tag">${tag}</span>${front}
+    <div class="fmt"><span class="fl">Answer format</span><span>${esc(fmtHint(c))}</span></div><div class="tapnote">Tap the card to flip it</div></div>
+   <div class="card flash fc-face fc-b" aria-hidden="true"><span class="tag">Answer</span>${back}<div class="tapnote">Tap to flip back</div></div>
+  </div></div>
   <div class="nav"><button class="btn" id="fcback" ${fc.i?'':'disabled'}>Back</button><span class="spacer"></span><span id="rate" hidden style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn again" id="again">Still learning</button><button class="btn got" id="got">Got it</button></span></div>`;
   wireSrc(); $('#restart').onclick=()=>startFC(null,true);
-  const show=()=>{$('#back').hidden=false;$('#tapnote').hidden=true;$('#rate').hidden=false};
-  const flip=()=>{if(fc.flipped)return;fc.flipped=true;show();saveFC()};
-  if(replay&&fc.flipped)show();
+  const show=on=>{$('#flash').classList.toggle('on',on);$('.fc-f').setAttribute('aria-hidden',on);$('.fc-b').setAttribute('aria-hidden',!on);$('#flash').setAttribute('aria-label',on?'Flip card back to the question':'Flip card to see the answer');if(on)$('#rate').hidden=false};
+  const flip=()=>{fc.flipped=!fc.flipped;show(fc.flipped);saveFC()};
+  if(replay&&fc.flipped)show(true);
   $('#flash').onclick=e=>{if(e.target.id==='fczoom'){e.stopPropagation();$('#zimg').src=IMG[c.f.img];$('#zoom').hidden=false;return}flip()};
   $('#flash').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}};
   const next=()=>{fc.i++;renderFC();window.scrollTo({top:0})};
