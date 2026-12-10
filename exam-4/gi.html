@@ -127,6 +127,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .fc-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:22px clamp(22px,5vw,60px)}
 .card.flash.fc-f .front{font-size:clamp(1.35rem,2.7vw,2.05rem);line-height:1.3;font-weight:500}
 .card.flash.fc-b .ans{font-size:clamp(1.55rem,3vw,2.25rem)}
+.card.flash .fc-lo{margin-top:6px;padding-top:12px;border-top:1px solid var(--x-line);font-size:.88rem;color:var(--x-muted);display:flex;flex-direction:column;gap:2px}
+.card.flash .fc-lo b{font-weight:600;color:var(--x-ink);font-size:.8rem}
 .fc-hinttext{color:var(--x-muted);margin:0;font-size:1rem}.fc-hinttext .pat{font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--x-accent)}
 .fc-keys{background:var(--x-primary);color:var(--x-on-primary);text-align:center;padding:13px 18px;font-weight:500;font-size:.95rem}
 .fc-keys kbd{display:inline-block;background:var(--x-surface);color:var(--x-ink);border:1.5px solid var(--x-on-primary);border-bottom-width:3px;border-radius:7px;padding:1px 9px;font:700 .85rem var(--x-font);margin:0 4px}
@@ -785,9 +787,9 @@ function renderFC(replay){
   else if(c.type==='b'){tag=LECT[c.b.l]+' · '+esc(c.b.t)+' · fill in '+saidBadge(c.b);
     front=`<div class="front" style="font-weight:500">${c.b.segs.map(sg=>sg.text!=null?esc(sg.text):'_____').join('')}</div>`;
     back=`<div class="why filled" style="font-size:1.05rem">${c.b.segs.map(sg=>sg.text!=null?esc(sg.text):'<b>'+esc(c.b.answers[sg.blank-1].a)+'</b>').join('')}</div>`;}
-  else if(c.type==='q'){tag=LECT[c.q.l]+' · '+esc(c.q.t)+' '+saidBadge(c.q);front=(c.q.lo?`<p class="lo"><b>Objective:</b> ${esc(c.q.lo)}</p>`:'')+`<div class="front">${esc(c.q.q)}</div>`;
+  else if(c.type==='q'){tag=LECT[c.q.l]+' · '+esc(c.q.t)+' '+saidBadge(c.q);front=`<div class="front">${esc(c.q.q)}</div>`;
     if(needsChoices(c.q)){const ch=shuffle([...(Array.isArray(c.q.c)?c.q.c:[c.q.c]),...c.q.w]);front+=`<ol class="choices" type="A">${ch.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>`;}
-    back=(Array.isArray(c.q.c)?`<ul class="ans-list">${c.q.c.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`:`<div class="ans">${esc(c.q.c)}</div>`)+`<div class="why">${esc(c.q.e)}</div>`+saidNote(c.q);
+    back=(Array.isArray(c.q.c)?`<ul class="ans-list">${c.q.c.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`:`<div class="ans">${esc(c.q.c)}</div>`)+`<div class="why">${esc(c.q.e)}</div>`+saidNote(c.q)+(c.q.lo?`<p class="lo fc-lo"><b>Learning objective</b>${esc(c.q.lo)}</p>`:'');
   }
   else{tag=LECT[c.f.lec]+' · lab image';front=`<div class="front">What is structure <span class="num" style="display:inline-grid;vertical-align:middle;margin:0 2px">${c.a.n}</span>?</div>
     <div class="plate"><img src="${IMG[c.f.img]}" alt="Lab image with numbered structures" style="cursor:pointer"></div><div><button class="btn" id="fczoom" style="padding:6px 12px;font-size:.82rem">Enlarge image</button></div>`;
