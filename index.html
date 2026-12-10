@@ -243,11 +243,11 @@ body{background:var(--d-page);background-attachment:fixed;font-family:var(--d-fo
 .shell section{animation-delay:.24s}.shell section:nth-of-type(2){animation-delay:.3s}.shell section:nth-of-type(3){animation-delay:.36s}
 @media (prefers-reduced-motion: reduce){.resume,.list a,.pill{transition:none}.resume:hover,.list a:hover,.pill:hover{transform:none}}
 .jump-h{font:700 1.4rem var(--x-display);color:var(--x-ink);margin:0 2px 12px}
-/* Hero depth: a warm light behind the deck, grain, and a vignette toward the edges (pseudo-elements, never animated) */
+/* Hero depth: a warm light behind the deck, a halftone dot screen that fades in toward the cards, and a vignette toward the edges (pseudo-elements, never animated) */
 .hero{isolation:isolate}
 .hero::before,.hero::after{content:"";position:absolute;inset:-40px 0 0;z-index:-1;pointer-events:none}
 .hero::before{background:radial-gradient(42% 58% at 74% 46%,var(--x-glow),transparent 70%),radial-gradient(30% 40% at 22% 40%,var(--x-glow-2),transparent 70%)}
-.hero::after{background:radial-gradient(120% 95% at 50% 40%,transparent 55%,var(--x-vignette)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E");background-size:auto,140px 140px}
+.hero::after{background:radial-gradient(120% 95% at 50% 40%,transparent 55%,var(--x-vignette)),radial-gradient(circle at center,color-mix(in srgb,var(--x-ink) 16%,transparent) 1.3px,transparent 1.8px);background-size:auto,9px 9px;-webkit-mask-image:linear-gradient(115deg,transparent 25%,#000 85%);mask-image:linear-gradient(115deg,transparent 25%,#000 85%)}
 .count{z-index:1}
 .deck .face{box-shadow:var(--x-deck-shadow)}
 .deck .s2{box-shadow:var(--x-deck-shadow-2)}.deck .s3{box-shadow:var(--x-deck-shadow-3)}
