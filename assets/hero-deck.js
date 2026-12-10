@@ -32,13 +32,17 @@
     if (still.matches) return;
     busy = true;
     const pose = el => { const c = getComputedStyle(el); return { transform: c.transform, opacity: c.opacity }; };
-    const s2 = pose(root.querySelector(".s2")), s3 = pose(root.querySelector(".s3")), out = "translate(62%,-8%) rotate(12deg)";
+    const s2 = pose(root.querySelector(".s2")), s3 = pose(root.querySelector(".s3")), out = "translate(42%,-5%) rotate(8deg)";
     root.insertBefore(ghost, card);
-    card.animate([s2, { transform: "none", opacity: 1 }], { duration: 650, delay: 140, easing: ease, fill: "backwards" });
+    // one continuous motion (no pause at the turn): out to the side above the stack, then under it to the back
+    card.animate([s2, { transform: "none", opacity: 1 }], { duration: 420, delay: 60, easing: ease, fill: "backwards" });
     try {
-      await ghost.animate([{ transform: "none" }, { transform: out }], { duration: 340, easing: "cubic-bezier(0.4,0,0.2,1)", fill: "forwards" }).finished;
-      ghost.style.zIndex = "-1";
-      await ghost.animate([{ transform: out, opacity: 1 }, s3], { duration: 520, easing: ease, fill: "forwards" }).finished;
+      await ghost.animate([
+        { transform: "none", opacity: 1, zIndex: 3, easing: "cubic-bezier(0.2,0.6,0.35,1)" },
+        { transform: out, opacity: 1, zIndex: 3, offset: 0.4 },
+        { transform: out, opacity: 1, zIndex: -1, offset: 0.401, easing: "cubic-bezier(0.45,0,0.2,1)" },
+        { ...s3, zIndex: -1 },
+      ], { duration: 560 }).finished;
     } finally { ghost.remove(); busy = false; }
   });
   show(); root.hidden = false;
