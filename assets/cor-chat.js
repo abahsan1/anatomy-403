@@ -9,10 +9,13 @@
 
   const css = document.createElement("style");
   css.textContent = `
-#cor-btn{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:max(20px,env(safe-area-inset-bottom,0px));z-index:60;width:62px;height:62px;padding:0;border-radius:50%;border:2px solid var(--x-stage-3,#2F2B36);background:var(--x-surface-2,#24212A);display:grid;place-items:center;cursor:pointer;transition:transform .25s var(--x-ease,ease),border-color .25s var(--x-ease,ease)}
+#cor-btn{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:max(20px,env(safe-area-inset-bottom,0px));z-index:60;min-width:62px;height:62px;padding:0 9px;border-radius:999px;border:2px solid var(--x-stage-3,#2F2B36);background:var(--x-surface-2,#24212A);display:flex;align-items:center;cursor:pointer;color:var(--x-ink,#F5F3F0);font:600 .95rem var(--x-font,system-ui);transition:transform .25s var(--x-ease,ease),border-color .25s var(--x-ease,ease)}
 #cor-btn:hover{border-color:var(--x-orange,#FF8A3D);transform:translateY(-2px)}
-#cor-btn img{width:40px;height:40px;image-rendering:pixelated;transform-origin:50% 100%;animation:cor-idle 7s steps(1,end) infinite}
-#cor-btn::after{content:"";position:absolute;bottom:9px;width:26px;height:4px;border-radius:50%;background:rgba(0,0,0,.35);z-index:-1}
+#cor-btn .lab{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .35s var(--x-ease,ease),opacity .2s ease,padding .35s var(--x-ease,ease)}
+#cor-btn .lab span{color:var(--x-muted,#ADA8B3);font-weight:500}
+#cor-btn:hover .lab,#cor-btn:focus-visible .lab{max-width:220px;opacity:1;padding:0 10px 0 8px}
+#cor-btn img{flex:none;width:40px;height:40px;image-rendering:pixelated;transform-origin:50% 100%;animation:cor-idle 7s steps(1,end) infinite}
+#cor-btn::after{content:"";position:absolute;bottom:9px;right:18px;width:26px;height:4px;border-radius:50%;background:rgba(0,0,0,.35);z-index:-1}
 @keyframes cor-idle{0.0%{transform:translateY(0) scale(1)}7.1%{transform:translateY(1px) scale(1.04,.95)}14.3%{transform:translateY(0) scale(1)}21.4%{transform:translateY(1px) scale(1.04,.95)}28.6%{transform:translateY(0) scale(1)}35.7%{transform:translateY(1px) scale(1.04,.95)}42.9%{transform:translateY(0) scale(1)}50.0%{transform:translateY(1px) scale(1.04,.95)}57.1%{transform:translateY(0) scale(1)}64.3%{transform:translateY(1px) scale(1.04,.95)}71.4%{transform:translateY(0) scale(1)}78.6%{transform:translateY(1px) scale(1.04,.95)}85.7%{transform:translateY(1px) scale(1.06,.92)}89%{transform:translateY(-5px) scale(.96,1.05)}92.8%{transform:translateY(-2px) scale(1)}96.4%{transform:translateY(1px) scale(1.05,.94)}100%{transform:translateY(0) scale(1)}}
 #cor-btn:focus-visible,.cor button:focus-visible,.cor textarea:focus-visible{outline:2px solid var(--x-ink,#fff);outline-offset:2px}
 .cor{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(max(20px,env(safe-area-inset-bottom,0px)) + 76px);z-index:61;width:min(380px,calc(100vw - 24px));height:min(540px,calc(100vh - 120px));display:flex;flex-direction:column;border-radius:var(--x-r-xl,24px);background:var(--x-surface,#19171D);border:1px solid var(--x-line,rgba(255,255,255,.07));color:var(--x-ink,#F5F3F0);font-family:var(--x-font,system-ui);box-shadow:0 24px 60px -24px rgba(0,0,0,.7);overflow:hidden}
@@ -42,13 +45,13 @@
 .cor-form textarea:focus{outline:none;border-color:var(--x-primary,#0B7F76)}
 .cor-form button{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--x-primary,#0B7F76);color:#fff;font:600 .95rem var(--x-font,system-ui);cursor:pointer}
 .cor-form button:disabled{opacity:.5;cursor:default}
-@media (prefers-reduced-motion: reduce){#cor-btn{transition:none}#cor-btn img{animation:none}.cor-m.wait i{animation:none;opacity:.8}.cor-m.typing::after{animation:none}.cor-w{animation:none}}`;
+@media (prefers-reduced-motion: reduce){#cor-btn,#cor-btn .lab{transition:none}#cor-btn img{animation:none}.cor-m.wait i{animation:none;opacity:.8}.cor-m.typing::after{animation:none}.cor-w{animation:none}}`;
   document.head.appendChild(css);
 
   const btn = document.createElement("button");
   btn.id = "cor-btn"; btn.type = "button"; btn.hidden = true;
   btn.setAttribute("aria-label", "Chat with Cor"); btn.setAttribute("aria-expanded", "false");
-  btn.innerHTML = '<img src="/assets/cor.png" alt="">';
+  btn.innerHTML = '<span class="lab" aria-hidden="true">Cor <span>– AI study buddy</span></span><img src="/assets/cor.png" alt="">';
   document.body.appendChild(btn);
   let panel, log, ta, send;
 
