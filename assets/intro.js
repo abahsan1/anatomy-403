@@ -73,7 +73,7 @@
   // 2. spin the reels: all start together, each lands a beat after the one before, with a small overshoot
   reels.forEach(({ reel, n }, i) => {
     go(reel, [
-      { transform: `translateY(-${n}em)`, filter: "blur(3px)", opacity: .5 },
+      { transform: `translateY(-${n * 1.6}em)`, filter: "blur(3px)", opacity: .5 },
       { filter: "blur(2px)", opacity: 1, offset: .55 },
       { transform: "translateY(0)", filter: "blur(0)" }
     ], { duration: 620 + i * 45, delay: 120, easing: "cubic-bezier(.25,1.25,.45,1)" });
