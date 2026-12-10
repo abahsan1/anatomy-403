@@ -7,7 +7,7 @@
 <meta name="description" content="Practice quizzes and flashcards for Anatomy 403, one set per exam.">
 <link rel="stylesheet" href="/assets/theme.css">
 <script src="/assets/theme-toggle.js"></script>
-<script>/* intro guard: first visit this tab, motion allowed; never longer than 2.5 s */try{if(!sessionStorage.getItem("a403-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){var R=document.documentElement;R.classList.add("intro");setTimeout(function(){R.classList.remove("intro","intro-fly");var o=document.getElementById("intro");o&&o.remove()},2500)}}catch(e){}</script>
+<script>/* intro guard: first visit this tab, motion allowed; never longer than 3.6 s */try{if(!sessionStorage.getItem("a403-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){var R=document.documentElement;R.classList.add("intro");setTimeout(function(){R.classList.remove("intro","intro-fly");var o=document.getElementById("intro");o&&o.remove()},3600)}}catch(e){}</script>
 <script src="/assets/intro.js" defer></script>
 <script src="/assets/sync.js"></script>
 <script src="/assets/cor-chat.js" defer></script>
@@ -253,7 +253,9 @@ html.intro :is(.hero-copy > *,.count,.shell section,.hero h1 .ln,.hero h1 .hname
 html.intro-fly .nav .brand{opacity:0}
 #intro{position:fixed;inset:0;z-index:200;cursor:pointer}
 html:not(.intro):not(.intro-fly) #intro{display:none}
-#intro .il-bg{position:absolute;inset:0;background:radial-gradient(32% 32% at 50% 50%,var(--x-glow),transparent 70%),var(--x-page)}
+#intro .il-bg{position:absolute;inset:0;background:radial-gradient(28% 30% at 50% 50%,var(--x-glow),transparent 75%),radial-gradient(55% 55% at 50% 50%,var(--x-glow-2),transparent 70%),var(--x-page)}
+#intro .intro-logo svg{filter:drop-shadow(0 0 3px color-mix(in srgb,currentColor 55%,transparent)) drop-shadow(0 0 10px color-mix(in srgb,currentColor 25%,transparent))}
+#intro .il-fill{text-shadow:0 0 12px color-mix(in srgb,currentColor 30%,transparent)}
 #intro .intro-logo{position:absolute;left:0;top:0;transform-origin:0 0;color:var(--x-ink);pointer-events:none;will-change:transform}
 #intro .il-w{position:relative;display:block}
 #intro .il-out{display:block;color:transparent;-webkit-text-stroke:.6px var(--x-ink)}

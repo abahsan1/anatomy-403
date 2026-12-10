@@ -1,6 +1,6 @@
 // Homepage intro, once per browser session (after animate-ui.com's): the heart-ECG mark and "Anatomy 403" draw on as
 // outlines in the centre, fill in, then fly into the header's logo while the page fades in behind. The <head> guard
-// adds html.intro only when this should run (first visit this session, motion allowed) and removes it after 2.5 s
+// adds html.intro only when this should run (first visit this session, motion allowed) and removes it after 3.6 s
 // whatever happens, so the page can never get stuck behind the overlay.
 (function () {
   const root = document.documentElement;
@@ -44,12 +44,14 @@
   // 1. draw: the ring, then the ECG trace through it
   const [ring, trace] = svg.querySelectorAll("circle,path");
   for (const p of [ring, trace]) { p.setAttribute("pathLength", "1"); p.style.strokeDasharray = "1"; }
-  go(ring, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 520, easing: "cubic-bezier(.4,0,.2,1)" });
-  go(trace, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 480, delay: 220, easing: "cubic-bezier(.4,0,.2,1)" });
+  const thick = svg.getAttribute("stroke-width"), thin = "1.9";
+  svg.setAttribute("stroke-width", thin);
+  go(ring, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 850, easing: "cubic-bezier(.4,0,.2,1)" });
+  go(trace, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 800, delay: 380, easing: "cubic-bezier(.4,0,.2,1)" });
   // 2. the wordmark rises in as an outline, then fills
   if (logo.querySelector(".il-w")) {
-    go(logo.querySelector(".il-out"), [{ opacity: 0, transform: "translateY(.25em)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: 120, easing: "cubic-bezier(.16,1,.3,1)" });
-    go(logo.querySelector(".il-fill"), [{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 560 });
+    go(logo.querySelector(".il-out"), [{ opacity: 0, transform: "translateY(.25em)" }, { opacity: 1, transform: "none" }], { duration: 700, delay: 200, easing: "cubic-bezier(.16,1,.3,1)" });
+    go(logo.querySelector(".il-fill"), [{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 1000 });
   }
   // 3. fly into the header while the page fades in behind
   setTimeout(() => {
@@ -57,8 +59,9 @@
     const b = brand.getBoundingClientRect();
     root.classList.add("intro-fly");
     root.classList.remove("intro");
-    go(bg, [{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: "ease-out" });
-    go(logo, [{ transform: from }, { transform: `translate(${b.left}px,${b.top}px) scale(1)` }], { duration: 520, easing: ease })
+    go(svg, [{ strokeWidth: thin }, { strokeWidth: thick }], { duration: 800, easing: ease });
+    go(bg, [{ opacity: 1 }, { opacity: 0 }], { duration: 600, easing: "ease-out" });
+    go(logo, [{ transform: from }, { transform: `translate(${b.left}px,${b.top}px) scale(1)` }], { duration: 800, easing: ease })
       .finished.then(finish, finish);
-  }, 880);
+  }, 1500);
 })();
