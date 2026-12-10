@@ -31,9 +31,8 @@
 .cor-m.a{align-self:flex-start;background:var(--x-surface-2);border-bottom-left-radius:6px}
 .cor-m.err{align-self:flex-start;background:var(--x-bad-wash,rgba(240,82,92,.15));color:var(--x-bad-ink,#FF8F96)}
 .cor-m.wait{display:flex;gap:10px;align-items:center;padding:11px 14px}
-.cor-heart{flex:none;width:18px;height:16px;fill:var(--x-accent);animation:cor-beat 1.2s ease-in-out infinite}
+.cor-orb{flex:none;width:20px;height:20px;overflow:visible;fill:var(--x-accent)}.cor-orb g{transform-origin:0 0;animation:cor-breathe 3.2s cubic-bezier(.45,0,.55,1) infinite}.cor-orb g:nth-child(2){animation-delay:.2s}.cor-orb g:nth-child(3){animation-delay:.4s}@keyframes cor-breathe{0%,100%{transform:scale(.7);opacity:.4}50%{transform:scale(1);opacity:1}}
 .cor-say{font-weight:600;background:linear-gradient(90deg,var(--x-muted) 0%,var(--x-muted) 40%,var(--x-ink) 50%,var(--x-muted) 60%,var(--x-muted) 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:cor-shine 2s linear infinite;transition:opacity .25s ease}
-@keyframes cor-beat{0%,40%,100%{transform:scale(1)}10%{transform:scale(1.22)}20%{transform:scale(1)}28%{transform:scale(1.12)}}
 @keyframes cor-shine{from{background-position:100% 0}to{background-position:-50% 0}}
 .cor-m.typing::after{content:"";display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-2px;background:var(--x-orange,#FFB162);animation:cor-caret 1s steps(1) infinite}
 @keyframes cor-caret{50%{opacity:0}}
@@ -45,7 +44,7 @@
 .cor-form textarea:focus{outline:none;border-color:var(--x-primary)}
 .cor-form button{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--x-primary);color:var(--x-on-primary);font:600 .95rem var(--x-font,system-ui);cursor:pointer}
 .cor-form button:disabled{opacity:.5;cursor:default}
-@media (prefers-reduced-motion: reduce){#cor-btn,#cor-btn .lab{transition:none}#cor-btn img{animation:none}.cor-heart,.cor-say{animation:none}.cor-say{color:var(--x-muted);background:none}.cor-m.typing::after{animation:none}.cor-w{animation:none}}`;
+@media (prefers-reduced-motion: reduce){#cor-btn,#cor-btn .lab{transition:none}#cor-btn img{animation:none}.cor-orb g,.cor-say{animation:none}.cor-say{color:var(--x-muted);background:none}.cor-m.typing::after{animation:none}.cor-w{animation:none}}`;
   document.head.appendChild(css);
 
   const btn = document.createElement("button");
@@ -141,8 +140,8 @@
     busy = true; send.disabled = true; ta.value = ""; ta.style.height = "";
     msgs.push({ role: "user", content: text }); render();
     const wait = bubble("a wait", "");
-    // thinking: a pixel heart beating lub-dub beside a shimmering status that cycles through what Cor is doing
-    wait.innerHTML = '<svg class="cor-heart" viewBox="0 0 7 6" aria-hidden="true" shape-rendering="crispEdges"><rect x="1" y="0" width="1" height="1"/><rect x="2" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="1" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/></svg><span class="cor-say">Thinking</span>'; wait.setAttribute("role", "status");
+    // thinking: a dot orb breathing in and out, rings a beat apart, beside a shimmering status that cycles through what Cor is doing
+    wait.innerHTML = '<svg class="cor-orb" viewBox="-10 -10 20 20" aria-hidden="true"><g><circle r="1.5"/></g><g><circle cx="4.20" cy="0.00" r="1.1"/><circle cx="2.10" cy="3.64" r="1.1"/><circle cx="-2.10" cy="3.64" r="1.1"/><circle cx="-4.20" cy="0.00" r="1.1"/><circle cx="-2.10" cy="-3.64" r="1.1"/><circle cx="2.10" cy="-3.64" r="1.1"/></g><g><circle cx="7.45" cy="2.31" r="0.85"/><circle cx="5.30" cy="5.72" r="0.85"/><circle cx="1.73" cy="7.61" r="0.85"/><circle cx="-2.31" cy="7.45" r="0.85"/><circle cx="-5.72" cy="5.30" r="0.85"/><circle cx="-7.61" cy="1.73" r="0.85"/><circle cx="-7.45" cy="-2.31" r="0.85"/><circle cx="-5.30" cy="-5.72" r="0.85"/><circle cx="-1.73" cy="-7.61" r="0.85"/><circle cx="2.31" cy="-7.45" r="0.85"/><circle cx="5.72" cy="-5.30" r="0.85"/><circle cx="7.61" cy="-1.73" r="0.85"/></g></svg><span class="cor-say">Thinking</span>'; wait.setAttribute("role", "status");
     const say = wait.querySelector(".cor-say"), steps = ["Thinking", "Checking the slides", "Reading the lecture", "Tracing the anatomy", "Putting it together"];
     let step = 0;
     const cycle = setInterval(() => {
