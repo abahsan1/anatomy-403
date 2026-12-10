@@ -96,7 +96,7 @@
       g.clearRect(0, 0, px, px); g.fillStyle = col;
       pts.map(([x, y, z]) => { const x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y1 = y * cx - z1 * sx, z2 = y * sx + z1 * cx; return [x1, y1, z2]; })
         .sort((a, b) => a[2] - b[2])
-        .forEach(([x, y, z]) => { const d = (z + 1) / 2, p = 1 + z * .18; g.globalAlpha = (.18 + .82 * d) * (.55 + .45 * breath); g.beginPath(); g.arc(px / 2 + x * R * p, px / 2 + y * R * p, .55 + .75 * d, 0, 7); g.fill(); });
+        .forEach(([x, y, z]) => { const d = (z + 1) / 2, p = 1 + z * .18; g.globalAlpha = (.18 + .82 * d) * (.55 + .45 * breath); g.beginPath(); g.arc(px / 2 + x * R * p, px / 2 + y * R * p, .32 + .43 * d, 0, 7); g.fill(); });
       if (!still) requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
