@@ -3,11 +3,11 @@
 // Written from Dr. Brzezinski's slides, learning objectives and lecture recordings.
 const LECTURES = [
   {n:1, name:"Digestive system", short:"GI", ready:true},
+  {n:5, name:"Endocrine system", short:"Endocrine", ready:true},
   {n:2, name:"Male reproductive system", short:"Male repro", ready:true},
   {n:3, name:"Female reproductive system", short:"Female repro", ready:true},
-  {n:4, name:"Integument (skin)", short:"Skin", ready:true},
-  {n:5, name:"Endocrine system", short:"Endocrine", ready:true},
-  {n:6, name:"Early embryology", short:"Embryology", ready:true}];
+  {n:6, name:"Early embryology", short:"Embryology", ready:true},
+  {n:4, name:"Integument (skin)", short:"Skin", ready:true}];
 
 const T_gi = [
   {name:"Digestive system overview", los:[
