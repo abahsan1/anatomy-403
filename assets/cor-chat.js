@@ -10,7 +10,7 @@
   const css = document.createElement("style");
   css.textContent = `
 #cor-btn{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:max(20px,env(safe-area-inset-bottom,0px));z-index:60;min-width:62px;height:62px;padding:0 9px;border-radius:999px;border:2px solid var(--x-stage-3,#435670);background:var(--x-surface-2,#36485E);display:flex;align-items:center;cursor:pointer;color:var(--x-ink,#EEE9DF);font:600 .95rem var(--x-font,system-ui);transition:transform .25s var(--x-ease,ease),border-color .4s ease,background-color .4s ease}
-#cor-btn:hover,#cor-btn:focus-visible{border-color:var(--x-orange,#FFB162);background:#A35139;color:#fff;font-weight:700;transform:translateY(-2px)}
+#cor-btn:hover,#cor-btn:focus-visible{border-color:#A35139;background:#A35139;color:#fff;font-weight:700;transform:translateY(-2px)}
 #cor-btn .lab{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .6s var(--x-ease,ease),opacity .4s ease .1s,padding .6s var(--x-ease,ease)}
 #cor-btn .lab span{color:#fff;font-weight:700}
 #cor-btn:hover .lab,#cor-btn:focus-visible .lab{max-width:220px;opacity:1;padding:0 10px 0 8px}
