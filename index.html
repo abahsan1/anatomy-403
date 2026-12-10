@@ -7,6 +7,8 @@
 <meta name="description" content="Practice quizzes and flashcards for Anatomy 403, one set per exam.">
 <link rel="stylesheet" href="/assets/theme.css">
 <script src="/assets/theme-toggle.js"></script>
+<script>/* intro guard: first visit this tab, motion allowed; never longer than 2.5 s */try{if(!sessionStorage.getItem("a403-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){var R=document.documentElement;R.classList.add("intro");setTimeout(function(){R.classList.remove("intro","intro-fly");var o=document.getElementById("intro");o&&o.remove()},2500)}}catch(e){}</script>
+<script src="/assets/intro.js" defer></script>
 <script src="/assets/sync.js"></script>
 <script src="/assets/cor-chat.js" defer></script>
 <script src="/assets/exams.js"></script>
@@ -244,6 +246,19 @@ html{scroll-padding-top:84px}
 .shell section{animation-delay:.24s}.shell section:nth-of-type(2){animation-delay:.3s}.shell section:nth-of-type(3){animation-delay:.36s}
 @media (prefers-reduced-motion: reduce){.resume,.list a,.pill{transition:none}.resume:hover,.list a:hover,.pill:hover{transform:none}}
 .jump-h{font:700 1.4rem var(--x-display);color:var(--x-ink);margin:0 2px 12px}
+/* first-visit intro (assets/intro.js): the page waits, hidden, behind the overlay; its entrance plays once the intro hands off */
+.frame{transition:opacity .35s ease}
+html.intro .frame{opacity:0}
+html.intro :is(.hero-copy > *,.count,.shell section,.hero h1 .ln,.hero h1 .hname,.deck .sheet){animation-play-state:paused}
+html.intro-fly .nav .brand{opacity:0}
+#intro{position:fixed;inset:0;z-index:200;cursor:pointer}
+html:not(.intro):not(.intro-fly) #intro{display:none}
+#intro .il-bg{position:absolute;inset:0;background:radial-gradient(32% 32% at 50% 50%,var(--x-glow),transparent 70%),var(--x-page)}
+#intro .intro-logo{position:absolute;left:0;top:0;transform-origin:0 0;color:var(--x-ink);pointer-events:none;will-change:transform}
+#intro .il-w{position:relative;display:block}
+#intro .il-out{display:block;color:transparent;-webkit-text-stroke:.6px var(--x-ink)}
+#intro .il-fill{position:absolute;inset:0;opacity:0}
+
 /* Hero depth: a warm light behind the deck, a halftone dot screen that fades in toward the cards, and a vignette toward the edges (pseudo-elements, never animated) */
 .hero{isolation:isolate}
 .hero::before,.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
