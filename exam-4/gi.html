@@ -354,6 +354,8 @@ const FIGS=[], IMG={}, KEYMIG={};
 (function(){
 const LECT={"1":"GI","2":"Male repro","3":"Female repro","4":"Skin","5":"Endocrine","6":"Embryology"};
 const styleOk=(q,s)=>s==='all'||(s==='said'?!!(q.said||q.note):(s==='deep')===!!q.deep);
+// every first-try answer is announced so the page (Cor's streak fire) can react: detail.ok = all right
+const answered=ok=>window.dispatchEvent(new CustomEvent('a403-answer',{detail:{ok:!!ok}}));
 const saidBadge=x=>x.said?'<span class="said-badge">Stressed in lecture</span>':x.note?'<span class="said-badge">On your slide notes</span>':'';
 const saidNote=x=>(x.said?'<p class="said"><b>In lecture:</b> '+esc(x.said)+'</p>':'')+(x.note?'<p class="said"><b>Your slide note:</b> '+esc(x.note)+'</p>':'');
 const st={mode:'mcq',lec:0,style:'all'};
@@ -470,7 +472,7 @@ function submitMulti(replay){
   const selIdx=btns.filter(b=>b.classList.contains('sel')).map(b=>+b.dataset.k);
   const chosen=new Set(selIdx.map(k=>q.opts[k]));
   const ok=q.c.length===chosen.size&&q.c.every(x=>chosen.has(x));
-  if(!replay){mq.answered++; if(ok)mq.right++; else {mq.missed.push(q);missed.add(qKey(q));saveMissed();} mq.ans[mq.i]=selIdx; saveMCQ();}
+  if(!replay){mq.answered++; answered(ok); if(ok)mq.right++; else {mq.missed.push(q);missed.add(qKey(q));saveMissed();} mq.ans[mq.i]=selIdx; saveMCQ();}
   btns.forEach(b=>{const o=q.opts[+b.dataset.k], isC=q.c.includes(o), sel=chosen.has(o);b.disabled=true;b.classList.remove('sel');
     if(isC&&sel)b.classList.add('right');
     else if(isC){b.classList.add('missedopt');b.insertAdjacentHTML('beforeend','<span class="lab">Missed</span>')}
@@ -483,7 +485,7 @@ function submitMulti(replay){
 }
 function pick(k,replay){
   const q=mq.list[mq.i], chosen=q.opts[k], ok=chosen===q.c;
-  if(!replay){mq.answered++; if(ok)mq.right++; else {mq.missed.push(q);missed.add(qKey(q));saveMissed();} mq.ans[mq.i]=k; saveMCQ();}
+  if(!replay){mq.answered++; answered(ok); if(ok)mq.right++; else {mq.missed.push(q);missed.add(qKey(q));saveMissed();} mq.ans[mq.i]=k; saveMCQ();}
   view.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;const o=q.opts[j];
     if(o===q.c)b.classList.add('right');else if(j===k)b.classList.add('wrong');else b.classList.add('dim');});
   $('#ex').innerHTML=`<div class="explain ${ok?'ok':'no'}"><b>${ok?'Correct':'Not quite. Answer: '+esc(q.c)}</b>${esc(q.e)}${saidNote(q)}</div>`;
@@ -557,6 +559,7 @@ function renderID(replay){
       else if(g==='near'){el.classList.add('ok');fb.classList.add('near');fb.textContent='Counts. Spelling: '+a.a;r++}
       else{el.classList.add('no');fb.classList.add('no');fb.innerHTML='Answer: '+esc(a.a)+(el.value.trim()?' <button class="markok" data-n="'+a.n+'">Mark correct</button>':'');if(first)missed.add(lKey(f,a))}});
     saveMissed();
+    if(first)answered(r===f.answers.length);
     if(!fig.stats[fig.i])fig.stats[fig.i]={r,t:f.answers.length};fig.checked=true;saveID();
     view.querySelectorAll('.markok').forEach(bt=>bt.onclick=()=>{const n=+bt.dataset.n,a=f.answers.find(x=>x.n===n);fig.ovr=fig.ovr||{};fig.ovr[n]=true;
       if(fig.stats[fig.i])fig.stats[fig.i].r=Math.min(fig.stats[fig.i].t,fig.stats[fig.i].r+1);missed.delete(lKey(f,a));saveMissed();saveID();$('#chk').onclick();});};
@@ -635,6 +638,7 @@ function renderFB(replay){
       else if(g==='ok'){el.classList.add('ok');fb.textContent='';r++}
       else if(g==='near'){el.classList.add('ok');fb.classList.add('near');fb.textContent='Spelling: '+a.a;r++}
       else{el.classList.add('no');fb.classList.add('no');fb.innerHTML=esc(a.a)+(el.value.trim()?' <button class="markok" data-n="'+a.n+'">Mark correct</button>':'');anyMiss=true}});
+    if(first)answered(!anyMiss);
     if(first&&anyMiss){missed.add(b.key);saveMissed()}
     view.querySelectorAll('.markok').forEach(bt=>bt.onclick=()=>{const n=+bt.dataset.n;fbx.ovr=fbx.ovr||{};fbx.ovr[n]=true;
       if(fbx.stats[fbx.i])fbx.stats[fbx.i].r=Math.min(fbx.stats[fbx.i].t,fbx.stats[fbx.i].r+1);saveFB();$('#chk').onclick();
