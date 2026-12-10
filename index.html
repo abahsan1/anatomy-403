@@ -50,7 +50,7 @@ a{color:inherit}
 .stage-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:22px}
 .score{font-size:.95rem;font-weight:600;color:var(--x-stage-muted)}
 .score b{color:var(--x-stage-ink);font-size:1.15rem;font-weight:600;font-variant-numeric:tabular-nums}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 26px;border-radius:var(--x-r-btn);background:var(--x-primary);border:1px solid var(--x-primary-edge);color:#fff;font:500 1rem var(--x-font);text-decoration:none;cursor:pointer;transition:transform .1s var(--x-ease),background-color .18s var(--x-ease)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 26px;border-radius:var(--x-r-btn);background:var(--x-primary);border:1px solid var(--x-primary-edge);color:var(--x-on-primary);font:500 1rem var(--x-font);text-decoration:none;cursor:pointer;transition:transform .1s var(--x-ease),background-color .18s var(--x-ease)}
 .btn:not(.soft):hover{background:var(--x-primary-hover)}
 .btn svg{width:18px;height:18px}
 .btn:active{transform:scale(.97)}
@@ -148,7 +148,7 @@ body{background:var(--d-page);background-attachment:fixed;font-family:var(--d-fo
 .links a{position:relative;color:var(--x-ink);text-decoration:none;font-weight:500;font-size:.95rem}
 .links a::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .25s var(--x-ease)}
 .links a:hover::after,.links a:focus-visible::after{transform:scaleX(1)}
-.frame .acct{min-height:40px;padding:0 26px;border-radius:var(--x-r-btn);background:var(--x-primary);border:1px solid var(--x-primary);color:#fff;font-size:.92rem;font-weight:500}
+.frame .acct{min-height:40px;padding:0 26px;border-radius:var(--x-r-btn);background:var(--x-primary);border:1px solid var(--x-primary);color:var(--x-on-primary);font-size:.92rem;font-weight:500}
 .frame .acct .avatar{width:28px;height:28px;margin-left:-14px}
 
 /* hero: greeting and a named continue card on the left, the code skull on the right */
@@ -165,7 +165,7 @@ body{background:var(--d-page);background-attachment:fixed;font-family:var(--d-fo
 .resume .tr{flex:1;height:6px;border-radius:999px;background:var(--x-surface-2);overflow:hidden}
 .resume .tr i{display:block;height:100%;border-radius:inherit;background:var(--x-progress);transform-origin:left;transform:scaleX(var(--p,0))}
 .resume .note{flex:1;font-size:.88rem;color:var(--d-muted)}
-.resume .go{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 18px 0 22px;border-radius:var(--x-r-btn);background:var(--x-primary);border:1px solid var(--x-primary);color:#fff;font-weight:500;font-size:.92rem}
+.resume .go{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 18px 0 22px;border-radius:var(--x-r-btn);background:var(--x-primary);border:1px solid var(--x-primary);color:var(--x-on-primary);font-weight:500;font-size:.92rem}
 .resume .go svg{width:16px;height:16px}
 .resume:hover .go,.frame .acct:hover{background:var(--x-primary-hover)}
 .hero-act{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
@@ -183,16 +183,16 @@ body{background:var(--d-page);background-attachment:fixed;font-family:var(--d-fo
 .deck .in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s var(--x-ease),opacity .2s var(--x-ease)}
 .deck .flip[aria-pressed="true"] .in{transform:rotateY(180deg)}
 .deck .face{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;padding:clamp(22px,3vw,32px);border-radius:var(--x-r-xl);background:var(--x-surface-2);border:1px solid var(--x-line);-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.deck .back{transform:rotateY(180deg);background:var(--x-primary);border-color:var(--x-primary);color:#fff}
+.deck .back{transform:rotateY(180deg);background:var(--x-primary);border-color:var(--x-primary);color:var(--x-on-primary)}
 .deck .fl{font-weight:600;font-size:.88rem;color:var(--x-accent)}
-.deck .back .fl{color:rgba(255,255,255,.75)}
+.deck .back .fl{color:rgba(10,26,38,.7)}
 .deck .ft{font-size:clamp(1.2rem,2.1vw,1.55rem);font-weight:600;line-height:1.3;overflow-wrap:break-word}
 .deck .back .ft{font-size:clamp(1.5rem,2.8vw,2.1rem);font-weight:700}
 .deck .ff{margin-top:auto;display:flex;justify-content:space-between;gap:12px;font-size:.88rem;font-weight:500;color:var(--x-muted)}
-.deck .back .ff{color:rgba(255,255,255,.75)}
+.deck .back .ff{color:rgba(10,26,38,.7)}
 .deck .flip:focus-visible{outline:2px solid var(--x-ink);outline-offset:4px}
 .deck-act{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:28px}
-.pill.solid{background:var(--x-primary);border:1px solid var(--x-primary);color:#fff;font-weight:600}
+.pill.solid{background:var(--x-primary);border:1px solid var(--x-primary);color:var(--x-on-primary);font-weight:600}
 .pill.solid:hover{background:var(--x-primary-hover)}
 @media (prefers-reduced-motion: reduce){.deck .in{transition:none}}
 @media (max-width:900px){.deck{margin:36px 14px 8px}.deck .s3{transform:translate(-10px,10px) rotate(-3deg)}.deck .s2{transform:translate(10px,-10px) rotate(2.5deg)}}
@@ -216,7 +216,7 @@ body{background:var(--d-page);background-attachment:fixed;font-family:var(--d-fo
   .menu-btn{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border-radius:var(--x-r-btn);border:1px solid var(--x-line);background:transparent;color:var(--x-ink);cursor:pointer}
   .menu-btn svg{width:22px;height:22px}
   .menu-btn path{transform-origin:12px 12px;transition:transform .2s ease,opacity .2s ease}
-  .menu-btn[aria-expanded="true"]{background:var(--x-primary);border-color:var(--x-primary);color:#fff}
+  .menu-btn[aria-expanded="true"]{background:var(--x-primary);border-color:var(--x-primary);color:var(--x-on-primary)}
   .menu-btn[aria-expanded="true"] .l1{transform:translateY(5px) rotate(45deg)}
   .menu-btn[aria-expanded="true"] .l2{opacity:0}
   .menu-btn[aria-expanded="true"] .l3{transform:translateY(-5px) rotate(-45deg)}

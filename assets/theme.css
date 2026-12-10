@@ -1,33 +1,33 @@
-/* Anatomy 403 shared theme: Quizlet-style dark study app in near-black and dark cherry.
- * Wine-tinted near-black page, raised rounded panels, one bold geometric sans (Outfit),
- * solid pill buttons, filled answer tiles; one dark cherry for actions, the current choice and progress,
- * a light cherry for small labels and links.
+/* Anatomy 403 shared theme: Quizlet-style dark study app in near-black and baby blue.
+ * Cool near-black page, raised rounded panels, one bold geometric sans (Outfit),
+ * solid pill buttons, filled answer tiles; one baby blue (with dark text) for actions, the current choice and progress.
  * Meaning colours: green = right, red = wrong or crossed out, yellow = flagged.
  * The old token names stay so every page keeps working. */
 @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap");
 
 :root,:root[data-theme="light"],:root[data-theme="dark"]{
   color-scheme:dark;
-  --x-bg:#100B0E; --x-surface:#1F171B; --x-surface-2:#2B2025; --x-ink:#F7F2F3; --x-muted:#B8AAAF; --x-line:rgba(255,255,255,.07);
-  --x-stage:#1F171B; --x-stage-2:#2B2025; --x-stage-3:#3A2B32; --x-stage-ink:#F7F2F3; --x-stage-muted:#B8AAAF; --x-stage-line:rgba(255,255,255,.18);
-  --x-accent:#F28DA8;
-  --x-violet:#F28DA8; --x-pink:#F28DA8; --x-blue:#F28DA8; --x-cyan:#F28DA8; --x-teal:#F28DA8; --x-coral:#FFB162; --x-orange:#FFB162;
+  --x-bg:#0B0E12; --x-surface:#171B21; --x-surface-2:#22272F; --x-ink:#F4F6F8; --x-muted:#A9B2BD; --x-line:rgba(255,255,255,.07);
+  --x-stage:#171B21; --x-stage-2:#22272F; --x-stage-3:#2E343D; --x-stage-ink:#F4F6F8; --x-stage-muted:#A9B2BD; --x-stage-line:rgba(255,255,255,.18);
+  --x-accent:#9ED3F5;
+  --x-violet:#9ED3F5; --x-pink:#9ED3F5; --x-blue:#9ED3F5; --x-cyan:#9ED3F5; --x-teal:#9ED3F5; --x-coral:#FFB162; --x-orange:#FFB162;
   --x-green:#23B26D; --x-red:#F0525C; --x-yellow:#FFC23D;
   --x-good-wash:rgba(35,178,109,.16); --x-bad-wash:rgba(240,82,92,.15); --x-flag-wash:rgba(255,194,61,.14);
   --x-good-ink:#7FE08A; --x-bad-ink:#FF8F96;
-  --x-progress:#B3264F;
-  --x-primary:#8C1C3E; --x-primary-hover:#A3234A; --x-primary-on:#8C1C3E; --x-primary-edge:#8C1C3E; --x-primary-solid:#8C1C3E;
+  --x-progress:#8FCBF0;
+  --x-primary:#8FCBF0; --x-primary-hover:#ABD9F6; --x-primary-on:#8FCBF0; --x-primary-edge:#8FCBF0; --x-primary-solid:#8FCBF0;
+  --x-on-primary:#0A1A26; /* text on baby-blue fills */
   --x-glass:none;
-  --x-good-fill:#8C1C3E;
-  --x-stage-fill:#1F171B;
-  --x-page:#100B0E;
+  --x-good-fill:#8FCBF0;
+  --x-stage-fill:#171B21;
+  --x-page:#0B0E12;
   --x-panel:none; --x-panel-shine:none;
   --x-r-sm:8px; --x-r-md:12px; --x-r-lg:16px; --x-r-xl:24px; --x-r-btn:999px; --x-r-pill:999px;
   /* depth: a faint top highlight plus two soft near-black shadows (close and far) */
   --x-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 1px 2px rgba(0,0,0,.4),0 10px 28px -8px rgba(0,0,0,.6);
   --x-shadow-sm:inset 0 1px 0 rgba(255,255,255,.05),0 1px 2px rgba(0,0,0,.35),0 4px 12px -4px rgba(0,0,0,.5);
   --x-shadow-lift:inset 0 1px 0 rgba(255,255,255,.07),0 2px 4px rgba(0,0,0,.4),0 20px 40px -12px rgba(0,0,0,.75);
-  --x-shadow-btn:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.45),0 6px 16px -6px rgba(140,28,62,.7);
+  --x-shadow-btn:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.45),0 6px 16px -6px rgba(143,203,240,.35);
   --x-shadow-stage:var(--x-shadow);
   --x-font:"Outfit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --x-display:var(--x-font);
@@ -35,7 +35,7 @@
 }
 html{background:var(--x-bg)}
 html body{background:transparent;-webkit-font-smoothing:antialiased}
-::selection{background:var(--x-primary);color:#fff}
+::selection{background:var(--x-primary);color:var(--x-on-primary)}
 
 /* panels: raised rounded surfaces, no blur, no shine */
 .card,.past{border:1px solid var(--x-line);box-shadow:var(--x-shadow)}

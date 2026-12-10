@@ -21,7 +21,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .seg button[aria-pressed="true"]{background:var(--x-surface-2);color:var(--x-accent)}
 .chip{border:1px solid transparent;background:var(--x-surface);border-radius:999px;font-weight:600;padding:8px 14px;color:var(--x-ink);transition:background-color .25s var(--x-ease)}
 .chip:hover:not(:disabled){background:var(--x-surface-2)}
-.chip[aria-pressed="true"]{background:var(--x-primary);border-color:var(--x-primary);color:#fff}
+.chip[aria-pressed="true"]{background:var(--x-primary);border-color:var(--x-primary);color:var(--x-on-primary)}
 .chip.fchip{border-color:transparent;background:var(--x-flag-wash);color:var(--x-yellow);font-weight:600}
 .chip.fchip[aria-pressed="true"]{background:var(--x-yellow);border-color:var(--x-yellow);color:#1A1300}
 .meta{font-family:var(--x-font);font-weight:500;letter-spacing:0;font-size:.82rem}
@@ -42,7 +42,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .card .opt .k{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:0;background:var(--x-stage-2);color:var(--x-muted);font-family:var(--x-font);font-weight:700;padding:0}
 .card .opt:hover:not(:disabled){border-color:var(--x-stage-line);background:var(--x-stage-2)}
 .card .opt.sel{border-color:var(--x-primary);background:var(--x-stage-2)}
-.card .opt.sel .k{background:var(--x-primary);border-color:var(--x-primary);color:#fff}
+.card .opt.sel .k{background:var(--x-primary);border-color:var(--x-primary);color:var(--x-on-primary)}
 .card .opt.right{background:var(--x-good-wash);border-color:var(--x-green)}
 .card .opt.right .k{background:var(--x-green);border-color:var(--x-green);color:#fff}
 .card .opt.wrong{background:var(--x-bad-wash);border-color:var(--x-red)}
@@ -67,7 +67,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 /* buttons: purple pill = primary, hairline pill = secondary */
 .btn{border:2px solid var(--x-stage-3);border-radius:999px;background:transparent;color:var(--x-ink);box-shadow:none;padding:12px 24px;font-weight:600;transition:background-color .25s var(--x-ease),border-color .25s var(--x-ease),transform .25s var(--x-ease)}
 .btn:hover:not(:disabled){background:var(--x-stage-2)}
-.btn.primary{border-color:var(--x-primary);background:var(--x-primary);color:#fff}
+.btn.primary{border-color:var(--x-primary);background:var(--x-primary);color:var(--x-on-primary)}
 .btn.primary:hover:not(:disabled){background:var(--x-primary-hover)}
 .card .btn:not(.primary){border-color:var(--x-stage-3);color:var(--x-stage-ink)}
 .btn:active:not(:disabled){transform:scale(.98)}
@@ -76,7 +76,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 
 /* fill in the blank and identification inputs */
 .card .fb-s input,.card .blank input{background:var(--x-stage-2);color:var(--x-stage-ink);border:2px solid transparent;border-radius:var(--x-r-sm);font-family:var(--x-font);font-weight:500}
-.card .fb-s input:focus,.card .blank input:focus{outline:none;border-color:var(--x-ink);box-shadow:0 0 0 3px rgba(242,141,168,.45)}
+.card .fb-s input:focus,.card .blank input:focus{outline:none;border-color:var(--x-ink);box-shadow:0 0 0 3px rgba(143,203,240,.5)}
 .card .fb-s input.ok,.card .blank input.ok{background:var(--x-good-wash);border-color:var(--x-green)}
 .card .fb-s input.no,.card .blank input.no{background:var(--x-bad-wash);border-color:var(--x-red)}
 .card .fb.ok{color:var(--x-good-ink)} .card .fb.no{color:var(--x-bad-ink)} .card .fb.near{color:var(--x-yellow)}
@@ -98,12 +98,12 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .card.flash .said{background:var(--x-flag-wash);color:var(--x-ink)}
 
 /* results: the one purple block */
-.card.done{background:var(--x-primary);border-color:transparent;color:#fff}
+.card.done{background:var(--x-primary);border-color:transparent;color:var(--x-on-primary)}
 .card.done h2{font-family:var(--x-display);font-weight:700;letter-spacing:-0.01em}
-.card.done p{color:rgba(255,255,255,.82)}
-.card.done .btn{border-color:rgba(255,255,255,.4);background:transparent;color:#fff}
-.card.done .btn:hover:not(:disabled){border-color:#fff}
-.card.done .btn.primary{background:#fff;border-color:#fff;color:#5E1229}
+.card.done p{color:rgba(10,26,38,.8)}
+.card.done .btn{border-color:rgba(10,26,38,.35);background:transparent;color:var(--x-on-primary)}
+.card.done .btn:hover:not(:disabled){border-color:var(--x-on-primary)}
+.card.done .btn.primary{background:var(--x-on-primary);border-color:var(--x-on-primary);color:#fff}
 @media (max-width:520px){.card{padding:20px 16px;border-radius:var(--x-r-lg)}}
 @media (prefers-reduced-motion: reduce){.seg button,.chip,.card .opt,.card .xbtn,.btn{transition:none}}
 

@@ -27,7 +27,7 @@
 .cor-head .x{margin-left:auto;width:36px;height:36px;border-radius:50%;border:0;background:var(--x-surface-2);color:var(--x-ink);font-size:1.1rem;cursor:pointer}
 .cor-log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
 .cor-m{max-width:85%;padding:10px 13px;border-radius:16px;font-size:.95rem;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
-.cor-m.u{align-self:flex-end;background:var(--x-primary);color:#fff;border-bottom-right-radius:6px}
+.cor-m.u{align-self:flex-end;background:var(--x-primary);color:var(--x-on-primary);border-bottom-right-radius:6px}
 .cor-m.a{align-self:flex-start;background:var(--x-surface-2);border-bottom-left-radius:6px}
 .cor-m.err{align-self:flex-start;background:var(--x-bad-wash,rgba(240,82,92,.15));color:var(--x-bad-ink,#FF8F96)}
 .cor-m.wait{display:flex;gap:10px;align-items:center;padding:11px 14px}
@@ -43,7 +43,7 @@
 .cor-form{display:flex;gap:8px;align-items:flex-end;padding:12px;border-top:1px solid var(--x-line)}
 .cor-form textarea{flex:1;min-height:44px;max-height:120px;resize:none;padding:11px 14px;border-radius:14px;border:2px solid transparent;background:var(--x-surface-2);color:inherit;font:500 .95rem/1.35 var(--x-font,system-ui)}
 .cor-form textarea:focus{outline:none;border-color:var(--x-primary)}
-.cor-form button{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--x-primary);color:#fff;font:600 .95rem var(--x-font,system-ui);cursor:pointer}
+.cor-form button{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--x-primary);color:var(--x-on-primary);font:600 .95rem var(--x-font,system-ui);cursor:pointer}
 .cor-form button:disabled{opacity:.5;cursor:default}
 @media (prefers-reduced-motion: reduce){#cor-btn,#cor-btn .lab{transition:none}#cor-btn img{animation:none}.cor-heart,.cor-say{animation:none}.cor-say{color:var(--x-muted);background:none}.cor-m.typing::after{animation:none}.cor-w{animation:none}}`;
   document.head.appendChild(css);
@@ -99,6 +99,7 @@
     if (!panel || open === !panel.hidden) return;
     btn.setAttribute("aria-expanded", String(open));
     if (morph) morph.cancel();
+    panel && [...panel.children].forEach(el => el.getAnimations().forEach(x => x.cancel()));
     panel.hidden = false;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const p = panel.getBoundingClientRect(), b = btn.getBoundingClientRect();
@@ -113,8 +114,19 @@
       log.scrollTop = log.scrollHeight; ta.focus();
     } else {
       if (still) { panel.hidden = true; return; }
-      morph = panel.animate([{ clipPath: full }, { clipPath: pill }], { duration: 380, easing: "cubic-bezier(0.4,0,0.2,1)", fill: "forwards" });
-      morph.onfinish = () => { panel.hidden = true; morph.cancel(); morph = null; };
+      // close: the contents fade first, then the window eases down into the pill and dissolves into it,
+      // and the pill gives a small bounce as it "catches" the chat
+      const fades = [...panel.children].map(el => el.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(6px) scale(.98)" }],
+        { duration: 160, easing: "cubic-bezier(0.4,0,1,1)", fill: "forwards" }));
+      morph = panel.animate([
+        { clipPath: full, opacity: 1 },
+        { clipPath: pill, opacity: 1, offset: 0.82 },
+        { clipPath: pill, opacity: 0 },
+      ], { duration: 460, delay: 60, easing: "cubic-bezier(0.65,0,0.35,1)", fill: "forwards" });
+      morph.onfinish = () => {
+        panel.hidden = true; morph.cancel(); morph = null; fades.forEach(f => f.cancel());
+        btn.animate([{ transform: "scale(1)" }, { transform: "scale(1.08)" }, { transform: "scale(1)" }], { duration: 260, easing: "cubic-bezier(0.34,1.56,0.64,1)" });
+      };
     }
   }
   btn.addEventListener("click", () => toggle(!panel || panel.hidden));
