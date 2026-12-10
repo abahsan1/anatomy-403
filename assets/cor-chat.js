@@ -18,7 +18,7 @@
 #cor-btn::after{content:"";position:absolute;bottom:9px;right:18px;width:26px;height:4px;border-radius:50%;background:rgba(0,0,0,.35);z-index:-1}
 @keyframes cor-idle{0.0%{transform:translateY(0) scale(1)}7.1%{transform:translateY(1px) scale(1.04,.95)}14.3%{transform:translateY(0) scale(1)}21.4%{transform:translateY(1px) scale(1.04,.95)}28.6%{transform:translateY(0) scale(1)}35.7%{transform:translateY(1px) scale(1.04,.95)}42.9%{transform:translateY(0) scale(1)}50.0%{transform:translateY(1px) scale(1.04,.95)}57.1%{transform:translateY(0) scale(1)}64.3%{transform:translateY(1px) scale(1.04,.95)}71.4%{transform:translateY(0) scale(1)}78.6%{transform:translateY(1px) scale(1.04,.95)}85.7%{transform:translateY(1px) scale(1.06,.92)}89%{transform:translateY(-5px) scale(.96,1.05)}92.8%{transform:translateY(-2px) scale(1)}96.4%{transform:translateY(1px) scale(1.05,.94)}100%{transform:translateY(0) scale(1)}}
 #cor-btn:focus-visible,.cor button:focus-visible,.cor textarea:focus-visible{outline:2px solid var(--x-ink);outline-offset:2px}
-.cor{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(max(20px,env(safe-area-inset-bottom,0px)) + 76px);z-index:61;width:min(380px,calc(100vw - 24px));height:min(540px,calc(100vh - 120px));display:flex;flex-direction:column;border-radius:var(--x-r-xl,24px);background:var(--x-surface);border:1px solid var(--x-line);color:var(--x-ink);font-family:var(--x-font,system-ui);box-shadow:0 24px 60px -24px rgba(0,0,0,.7);overflow:hidden}
+.cor{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:max(20px,env(safe-area-inset-bottom,0px));z-index:61;width:min(380px,calc(100vw - 24px));height:min(600px,calc(100vh - 40px));display:flex;flex-direction:column;border-radius:var(--x-r-xl,24px);background:var(--x-surface);border:1px solid var(--x-line);color:var(--x-ink);font-family:var(--x-font,system-ui);box-shadow:0 24px 60px -24px rgba(0,0,0,.7);overflow:hidden}
 .cor[hidden]{display:none}
 .cor-head{display:flex;align-items:center;gap:12px;padding:14px 14px 12px 16px;border-bottom:1px solid var(--x-line)}
 .cor-head img{width:40px;height:40px;image-rendering:pixelated;flex:none}
@@ -91,11 +91,31 @@
     msgs.forEach(m => bubble(m.role === "user" ? "u" : "a", m.content));
     log.scrollTop = log.scrollHeight;
   }
+  // The chat grows out of the pill: the panel sits over the button and opens from the pill's exact shape
+  // (clip-path inset with the pill's rounding), then shrinks back into it on close.
+  let morph = null;
   function toggle(open) {
     if (open && !built) build();
-    if (!panel) return;
-    panel.hidden = !open; btn.setAttribute("aria-expanded", String(open));
-    if (open) { log.scrollTop = log.scrollHeight; ta.focus(); }
+    if (!panel || open === !panel.hidden) return;
+    btn.setAttribute("aria-expanded", String(open));
+    if (morph) morph.cancel();
+    panel.hidden = false;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const p = panel.getBoundingClientRect(), b = btn.getBoundingClientRect();
+    const pill = `inset(${b.top - p.top}px ${p.right - b.right}px ${p.bottom - b.bottom}px ${b.left - p.left}px round ${b.height / 2}px)`;
+    const full = "inset(0px 0px 0px 0px round 24px)", ease = "cubic-bezier(0.16,1,0.3,1)";
+    if (open) {
+      if (!still) {
+        morph = panel.animate([{ clipPath: pill }, { clipPath: full }], { duration: 520, easing: ease });
+        [...panel.children].forEach(el => el.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }],
+          { duration: 320, delay: 160, easing: ease, fill: "backwards" }));
+      }
+      log.scrollTop = log.scrollHeight; ta.focus();
+    } else {
+      if (still) { panel.hidden = true; return; }
+      morph = panel.animate([{ clipPath: full }, { clipPath: pill }], { duration: 380, easing: "cubic-bezier(0.4,0,0.2,1)", fill: "forwards" });
+      morph.onfinish = () => { panel.hidden = true; morph.cancel(); morph = null; };
+    }
   }
   btn.addEventListener("click", () => toggle(!panel || panel.hidden));
 
