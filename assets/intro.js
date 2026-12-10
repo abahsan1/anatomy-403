@@ -39,7 +39,10 @@
       t.setAttribute("x", lb.left - box.left); t.setAttribute("y", lb.top - box.top);
       t.setAttribute("dominant-baseline", "text-before-edge");
       t.setAttribute("style", `font:${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily};letter-spacing:${cs.letterSpacing}`);
-      ws.append(t); words.push(t);
+      const lw = lb.width, lh = lb.height, y0 = lb.top - box.top, k = words.length, soft = lh * 1.6;
+      ws.insertAdjacentHTML("afterbegin", `<defs><linearGradient id="il-g${k}" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset="${(1 - soft / (lw + soft)).toFixed(3)}" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="il-m${k}" maskUnits="userSpaceOnUse"><rect class="il-pen" x="${-(lw + soft)}" y="${y0 - lh}" width="${lw + soft}" height="${lh * 3}" fill="url(#il-g${k})"/></mask></defs>`);
+      t.setAttribute("mask", `url(#il-m${k})`);
+      ws.append(t); words.push({ t, pen: ws.querySelector(`#il-m${k} .il-pen`), d: lw + soft + 2 });
     }
     logo.append(ws);
   }
@@ -53,7 +56,7 @@
   const go = (el, kf, o) => { const a = el.animate(kf, { fill: "both", ...o }); anims.push(a); return a; };
   const ease = "cubic-bezier(.65,0,.35,1)";
   // centred at 3x; transform-origin 0 0 so the flight lands exactly on the header logo's box
-  const S = 3, w = logo.offsetWidth, h = logo.offsetHeight;
+  const w = logo.offsetWidth, h = logo.offsetHeight, S = Math.min(4.2, innerWidth * 0.82 / w);
   const from = `translate(${(innerWidth - w * S) / 2}px,${(innerHeight - h * S) / 2}px) scale(${S})`;
   logo.style.transform = from;
 
@@ -66,9 +69,9 @@
   go(trace, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 800, delay: 380, easing: "cubic-bezier(.4,0,.2,1)" });
   // 2. the wordmark rises in as an outline, then fills
   // trace each line's letter outlines (the dash runs around every glyph), then fill them in
-  words.forEach((t, i) => {
-    go(t, [{ strokeDashoffset: 90 }, { strokeDashoffset: 0 }], { duration: 900, delay: 250 + i * 220, easing: "cubic-bezier(.45,0,.25,1)" });
-    go(t, [{ fillOpacity: 0 }, { fillOpacity: 1 }], { duration: 420, delay: 1080 + i * 80 });
+  // write each line left to right as an outline: "Anatomy", then "403"
+  words.forEach(({ pen, d }, i) => {
+    go(pen, [{ transform: "translateX(0)" }, { transform: `translateX(${d}px)` }], { duration: i ? 520 : 900, delay: i ? 1050 : 250, easing: "cubic-bezier(.4,.1,.3,1)" });
   });
   // 3. fly into the header while the page fades in behind
   setTimeout(() => {
@@ -77,8 +80,9 @@
     root.classList.add("intro-fly");
     root.classList.remove("intro");
     go(svg, [{ strokeWidth: thin }, { strokeWidth: thick }], { duration: 800, easing: ease });
+    words.forEach(({ t }) => go(t, [{ fillOpacity: 0 }, { fillOpacity: 1 }], { duration: 500, delay: 150, easing: "ease-out" }));
     go(bg, [{ opacity: 1 }, { opacity: 0 }], { duration: 600, easing: "ease-out" });
     go(logo, [{ transform: from }, { transform: `translate(${b.left}px,${b.top}px) scale(1)` }], { duration: 800, easing: ease })
       .finished.then(finish, finish);
-  }, 1500);
+  }, 1750);
 })();
