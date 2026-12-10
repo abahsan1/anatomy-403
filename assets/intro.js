@@ -22,9 +22,11 @@
   const logo = document.createElement("div");
   logo.className = "brand intro-logo";
   const svg = brand.querySelector("svg").cloneNode(true);
-  const word = brand.querySelector("span").innerHTML;
+  const wordEl = brand.querySelector("span"), word = wordEl.innerHTML;
   logo.append(svg);
-  logo.insertAdjacentHTML("beforeend", `<span class="il-w"><span class="il-out">${word}</span><span class="il-fill">${word}</span></span>`);
+  // phones show only the icon in the header, so draw only what will land
+  if (getComputedStyle(wordEl).display !== "none")
+    logo.insertAdjacentHTML("beforeend", `<span class="il-w"><span class="il-out">${word}</span><span class="il-fill">${word}</span></span>`);
   const bg = document.createElement("div");
   bg.className = "il-bg";
   ov.append(bg, logo);
@@ -45,8 +47,10 @@
   go(ring, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 520, easing: "cubic-bezier(.4,0,.2,1)" });
   go(trace, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 480, delay: 220, easing: "cubic-bezier(.4,0,.2,1)" });
   // 2. the wordmark rises in as an outline, then fills
-  go(logo.querySelector(".il-out"), [{ opacity: 0, transform: "translateY(.25em)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: 120, easing: "cubic-bezier(.16,1,.3,1)" });
-  go(logo.querySelector(".il-fill"), [{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 560 });
+  if (logo.querySelector(".il-w")) {
+    go(logo.querySelector(".il-out"), [{ opacity: 0, transform: "translateY(.25em)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: 120, easing: "cubic-bezier(.16,1,.3,1)" });
+    go(logo.querySelector(".il-fill"), [{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 560 });
+  }
   // 3. fly into the header while the page fades in behind
   setTimeout(() => {
     if (done) return;
