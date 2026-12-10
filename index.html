@@ -121,10 +121,10 @@ a{color:inherit}
 .foot a{font-weight:700;color:var(--x-muted)}
 
 .msk,.neuro,.cardio,.gi{--c:var(--x-primary);--c-ink:var(--x-accent)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--good-ink:#7FE08A}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--good-ink:#18552A}
 
- :root:not([data-theme="light"]) .acct-card .st.ok{color:#7FE08A} :root:not([data-theme="light"]) .acct-card .st.off{color:#FFA3B3} :root:not([data-theme="light"]) .stat.flagged b{color:var(--x-yellow)}}
-:root[data-theme="dark"] .acct-card .st.ok{color:#7FE08A} :root[data-theme="dark"] .acct-card .st.off{color:#FFA3B3} :root[data-theme="dark"] .stat.flagged b{color:var(--x-yellow)}
+ :root:not([data-theme="light"]) .acct-card .st.ok{color:#18552A} :root:not([data-theme="light"]) .acct-card .st.off{color:#8A2529} :root:not([data-theme="light"]) .stat.flagged b{color:var(--x-yellow)}}
+:root[data-theme="dark"] .acct-card .st.ok{color:#18552A} :root[data-theme="dark"] .acct-card .st.off{color:#8A2529} :root[data-theme="dark"] .stat.flagged b{color:var(--x-yellow)}
 [hidden]{display:none!important}
 /* ===== dark landing design (branch: dark-redesign) ===== */
 :root{--d-bg:transparent;--d-card:var(--x-surface);--d-card-2:var(--x-surface-2);--d-line:var(--x-line);--d-ink:var(--x-ink);--d-muted:var(--x-muted);
@@ -134,8 +134,8 @@ body{background:var(--d-page);background-attachment:fixed;font-family:var(--d-fo
 .frame{
   --x-surface:var(--d-card);--x-surface-2:var(--d-card-2);--x-ink:var(--d-ink);--x-muted:var(--d-muted);--x-line:var(--d-line);
   --x-font:var(--d-font);
-  color-scheme:dark;max-width:1240px;margin:clamp(8px,1.2vw,16px) auto clamp(10px,3vw,40px);background:var(--d-bg);color:var(--d-ink);
-  border-radius:clamp(20px,2.6vw,30px);overflow:hidden;box-shadow:0 30px 80px -30px rgba(6,10,16,.8);font-family:var(--d-font)}
+  color-scheme:light;max-width:1240px;margin:clamp(8px,1.2vw,16px) auto clamp(10px,3vw,40px);background:var(--d-bg);color:var(--d-ink);
+  border-radius:clamp(20px,2.6vw,30px);overflow:hidden;box-shadow:0 30px 80px -30px rgba(27,38,50,.35);font-family:var(--d-font)}
 .frame .msk,.frame .neuro,.frame .cardio,.frame .gi{--c:var(--x-primary);--c-ink:var(--x-accent)}
 .frame .stat.flagged b{color:var(--x-yellow)}
 .frame .acct-card .st.ok{color:var(--x-good-ink)}.frame .acct-card .st.off{color:var(--x-bad-ink)}
@@ -157,7 +157,7 @@ body{background:var(--d-page);background-attachment:fixed;font-family:var(--d-fo
 .hello{margin:0 0 12px;font-size:1rem;color:var(--d-muted)}
 .hero h1{margin:0;font-family:var(--x-display);font-size:clamp(3.2rem,8vw,6.6rem);font-weight:700;letter-spacing:-0.03em;line-height:.98;color:var(--x-ink);overflow-wrap:break-word;min-width:0}
 .resume{display:block;max-width:540px;margin-top:36px;padding:20px 22px;border-radius:22px;background:var(--x-stage-fill);border:1px solid var(--d-line);color:var(--x-ink);text-decoration:none;transition:border-color .25s var(--x-ease)}
-.resume:hover{border-color:rgba(255,255,255,.3)}
+.resume:hover{border-color:rgba(27,38,50,.3)}
 .resume .k{display:block;font-size:.88rem;color:var(--d-muted)}
 .resume .t{display:block;margin-top:4px;font-family:var(--x-display);font-size:clamp(1.3rem,2.4vw,1.6rem);font-weight:500;letter-spacing:-0.01em;line-height:1.25}
 .resume .m{display:block;margin-top:4px;font-size:.95rem;color:var(--x-muted)}
