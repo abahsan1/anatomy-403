@@ -24,11 +24,11 @@
     const inner = card.querySelector(".in"), ease = "cubic-bezier(0.16,1,0.3,1)";
     const ghost = document.createElement("div");
     ghost.className = "tuck"; ghost.setAttribute("aria-hidden", "true");
-    const copy = ghost.appendChild(inner.cloneNode(true));
-    if (card.getAttribute("aria-pressed") === "true") copy.style.transform = "rotateY(180deg)"; // keep showing the answer side
-    inner.style.transition = "none"; card.setAttribute("aria-pressed", "false");
+    ghost.appendChild(inner.cloneNode(true));
+    ghost.classList.toggle("ans", card.getAttribute("aria-pressed") === "true"); // keep showing the answer side
+    card.classList.add("snap"); card.setAttribute("aria-pressed", "false");
     i = (i + 1) % D.cards.length; show();
-    void inner.offsetWidth; inner.style.transition = "";
+    void inner.offsetWidth; card.classList.remove("snap");
     if (still.matches) return;
     busy = true;
     const pose = el => { const c = getComputedStyle(el); return { transform: c.transform, opacity: c.opacity }; };
