@@ -134,9 +134,8 @@ body{background:var(--d-page);background-attachment:fixed;font-family:var(--d-fo
 .frame{
   --x-surface:var(--d-card);--x-surface-2:var(--d-card-2);--x-ink:var(--d-ink);--x-muted:var(--d-muted);--x-line:var(--d-line);
   --x-font:var(--d-font);
-  --x-shadow:none;--x-shadow-sm:none;--x-shadow-stage:none;
   color-scheme:dark;max-width:1240px;margin:clamp(8px,1.2vw,16px) auto clamp(10px,3vw,40px);background:var(--d-bg);color:var(--d-ink);
-  border-radius:clamp(20px,2.6vw,30px);overflow:hidden;box-shadow:none;font-family:var(--d-font)}
+  border-radius:clamp(20px,2.6vw,30px);overflow:hidden;box-shadow:0 30px 80px -30px rgba(6,10,16,.8);font-family:var(--d-font)}
 .frame .msk,.frame .neuro,.frame .cardio,.frame .gi{--c:var(--x-primary);--c-ink:var(--x-accent)}
 .frame .stat.flagged b{color:var(--x-yellow)}
 .frame .acct-card .st.ok{color:var(--x-good-ink)}.frame .acct-card .st.off{color:var(--x-bad-ink)}
@@ -236,6 +235,24 @@ body{background:var(--d-page);background-attachment:fixed;font-family:var(--d-fo
 
 @media (max-width:420px){.shell{padding-top:calc(24px + env(safe-area-inset-top,0px))}.card,.stage{padding:20px}.stage-foot .btn{width:100%}.top p{font-size:.92rem}}
 @media (prefers-reduced-motion: reduce){.bar .track i,.chev,.list a,.btn{transition:none}}
+
+/* Depth and motion: lifted cards and buttons, hover lift, and a staggered rise-in on load */
+.pill.solid,.btn:not(.soft),.resume .go,.frame .acct{box-shadow:var(--x-shadow-btn)}
+.resume,.deck .face{box-shadow:var(--x-shadow)}
+.deck .sheet{box-shadow:var(--x-shadow-sm)}
+.resume,.list a,.pill{transition:transform .25s var(--x-ease),box-shadow .25s var(--x-ease),background-color .2s var(--x-ease),border-color .2s var(--x-ease)}
+@media (hover:hover){
+  .resume:hover{transform:translateY(-3px);box-shadow:var(--x-shadow-lift)}
+  .list a:hover{transform:translateY(-2px);box-shadow:var(--x-shadow-sm)}
+  .pill:hover{transform:translateY(-1px)}
+  .deck .flip:hover .face{box-shadow:var(--x-shadow-lift)}
+}
+.pill:active,.list a:active,.resume:active{transform:translateY(0) scale(.98)}
+.hero-copy > *,.count,.shell section{animation:x-rise .6s var(--x-ease) both}
+.hero-copy > :nth-child(2){animation-delay:.06s}.hero-copy > :nth-child(3){animation-delay:.12s}.hero-copy > :nth-child(4){animation-delay:.18s}
+.count{animation-delay:.16s}
+.shell section{animation-delay:.24s}.shell section:nth-of-type(2){animation-delay:.3s}.shell section:nth-of-type(3){animation-delay:.36s}
+@media (prefers-reduced-motion: reduce){.resume,.list a,.pill{transition:none}.resume:hover,.list a:hover,.pill:hover{transform:none}}
 </style>
 </head>
 <body>

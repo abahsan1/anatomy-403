@@ -31,7 +31,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .linkbtn{color:var(--x-accent);font-weight:500;text-decoration-thickness:1px;text-underline-offset:3px}
 
 /* the question sheet */
-.card{background:var(--x-stage-fill);color:var(--x-stage-ink);border:1px solid var(--x-line);border-radius:var(--x-r-xl);padding:28px;box-shadow:none}
+.card{background:var(--x-stage-fill);color:var(--x-stage-ink);border:1px solid var(--x-line);border-radius:var(--x-r-xl);padding:28px;box-shadow:var(--x-shadow)}
 .tag{font-family:var(--x-font);text-transform:none;letter-spacing:0;font-weight:600;font-size:.82rem;color:var(--x-muted)}
 .said-badge{color:var(--x-yellow);background:var(--x-flag-wash);border:0;border-radius:999px;padding:2px 9px;font-family:var(--x-font);text-transform:none;letter-spacing:0;font-weight:500}
 .q{font-family:var(--x-font);font-weight:600;font-size:1.35rem;letter-spacing:0;line-height:1.4}
@@ -106,3 +106,14 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .card.done .btn.primary{background:#fff;border-color:#fff;color:#6E3222}
 @media (max-width:520px){.card{padding:20px 16px;border-radius:var(--x-r-lg)}}
 @media (prefers-reduced-motion: reduce){.seg button,.chip,.card .opt,.card .xbtn,.btn{transition:none}}
+
+/* Depth and motion: each new question card rises in; answers and buttons lift on hover and press down */
+#view > .card{animation:x-rise .45s var(--x-ease) both}
+.side{animation:x-rise .5s var(--x-ease) both}
+.card .opt{transition:transform .2s var(--x-ease),border-color .2s var(--x-ease),background-color .2s var(--x-ease),box-shadow .2s var(--x-ease)}
+@media (hover:hover){.card .opt:hover:not(:disabled){transform:translateY(-2px);box-shadow:var(--x-shadow-sm)}}
+.card .opt:active:not(:disabled){transform:translateY(0) scale(.99)}
+.btn.primary,.chip[aria-pressed="true"]{box-shadow:var(--x-shadow-btn)}
+.btn{transition:transform .15s var(--x-ease),background-color .2s var(--x-ease),border-color .2s var(--x-ease)}
+@media (hover:hover){.btn.primary:hover:not(:disabled){transform:translateY(-1px)}}
+@media (prefers-reduced-motion: reduce){.card .opt,.btn{transition:none}.card .opt:hover:not(:disabled),.btn.primary:hover:not(:disabled){transform:none}}

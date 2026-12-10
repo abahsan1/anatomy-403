@@ -22,7 +22,12 @@
   --x-page:#1B2632;
   --x-panel:none; --x-panel-shine:none;
   --x-r-sm:8px; --x-r-md:12px; --x-r-lg:16px; --x-r-xl:24px; --x-r-btn:999px; --x-r-pill:999px;
-  --x-shadow:none; --x-shadow-sm:none; --x-shadow-btn:none; --x-shadow-stage:none;
+  /* depth: a faint top highlight plus two soft navy shadows (close and far) */
+  --x-shadow:inset 0 1px 0 rgba(238,233,223,.06),0 1px 2px rgba(6,10,16,.35),0 10px 28px -8px rgba(6,10,16,.55);
+  --x-shadow-sm:inset 0 1px 0 rgba(238,233,223,.06),0 1px 2px rgba(6,10,16,.3),0 4px 12px -4px rgba(6,10,16,.45);
+  --x-shadow-lift:inset 0 1px 0 rgba(238,233,223,.08),0 2px 4px rgba(6,10,16,.35),0 20px 40px -12px rgba(6,10,16,.7);
+  --x-shadow-btn:inset 0 1px 0 rgba(255,255,255,.16),0 1px 2px rgba(6,10,16,.4),0 6px 16px -6px rgba(163,81,57,.6);
+  --x-shadow-stage:var(--x-shadow);
   --x-font:"Outfit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --x-display:var(--x-font);
   --x-ease:cubic-bezier(0.16,1,0.3,1);
@@ -32,7 +37,7 @@ html body{background:transparent;-webkit-font-smoothing:antialiased}
 ::selection{background:var(--x-primary);color:#fff}
 
 /* panels: raised rounded surfaces, no blur, no shine */
-.card,.past{border:1px solid var(--x-line);box-shadow:none}
+.card,.past{border:1px solid var(--x-line);box-shadow:var(--x-shadow)}
 
 /* the back link and the progress bar the quiz pages share */
 .xback{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px 0 12px;margin-bottom:16px;border-radius:999px;background:var(--x-surface-2);border:1px solid transparent;color:var(--x-ink);font:600 .9rem/1 var(--x-font);text-decoration:none;transition:border-color .25s var(--x-ease)}
@@ -45,3 +50,7 @@ html body{background:transparent;-webkit-font-smoothing:antialiased}
 .xbar .track-bg i{display:block;height:100%;background:var(--x-progress);transform-origin:left;transform:scaleX(var(--p,0));transition:transform .7s var(--x-ease)}
 .xbar span{font:500 .85rem/1 var(--x-font);color:var(--x-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 @media (prefers-reduced-motion: reduce){.xbar .track-bg i,.xback,.xback svg{transition:none}}
+
+/* Motion shared by every page: sections rise in once on load; reduced motion keeps them still. */
+@keyframes x-rise{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
