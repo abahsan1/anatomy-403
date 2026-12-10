@@ -1,6 +1,6 @@
-/* Anatomy 403 shared theme: light study app on cream with baby blue.
- * Cream page, warm white raised panels, one bold geometric sans (Outfit), solid pill buttons in baby blue
- * with dark text; a deeper blue for small labels and links so they stay readable on cream.
+/* Anatomy 403 shared theme: light study app on cream with magenta.
+ * Cream page, warm white raised panels, one bold geometric sans (Outfit), solid pill buttons in raspberry magenta
+ * with white text; a deeper magenta for small labels and links so they stay readable on cream. Navy ink.
  * Apricot coral (Cor's colour) for flags, "stressed in lecture" and Cor himself.
  * Meaning colours: green = right, red = wrong or crossed out, coral = flagged.
  * The old token names stay so every page keeps working. */
@@ -10,16 +10,17 @@
   color-scheme:light;
   --x-bg:#F6F0E3; --x-surface:#FFFCF5; --x-surface-2:#F1EADB; --x-ink:#1B365D; --x-muted:#4A5D7A; --x-line:rgba(22,34,45,.1);
   --x-stage:#FFFCF5; --x-stage-2:#F1EADB; --x-stage-3:#E2D8C4; --x-stage-ink:#1B365D; --x-stage-muted:#4A5D7A; --x-stage-line:#CBBFA6;
-  --x-accent:#1D6896;
-  --x-violet:#1D6896; --x-pink:#1D6896; --x-blue:#1D6896; --x-cyan:#1D6896; --x-teal:#1D6896; --x-coral:#F08A5D; --x-orange:#F08A5D;
+  --x-accent:#A6124F;
+  --x-violet:#A6124F; --x-pink:#A6124F; --x-blue:#A6124F; --x-cyan:#A6124F; --x-teal:#A6124F; --x-coral:#F08A5D; --x-orange:#F08A5D;
   --x-green:#2A7F3E; --x-red:#C0373F; --x-yellow:#9E4420; /* deep coral: flags, "stressed in lecture", near-misses */
   --x-good-wash:rgba(42,127,62,.13); --x-bad-wash:rgba(192,55,63,.11); --x-flag-wash:rgba(240,138,93,.2);
   --x-good-ink:#18552A; --x-bad-ink:#8A2529;
-  --x-progress:#8FCBF0;
-  --x-primary:#8FCBF0; --x-primary-hover:#7ABFE9; --x-primary-on:#8FCBF0; --x-primary-edge:#8FCBF0; --x-primary-solid:#8FCBF0;
-  --x-on-primary:#1C3354; /* text on baby-blue fills */
+  --x-progress:#C2185B;
+  --x-primary:#C2185B; --x-primary-hover:#A6124F; --x-primary-on:#C2185B; --x-primary-edge:#C2185B; --x-primary-solid:#C2185B;
+  --x-on-primary:#FFFFFF; /* text on magenta fills */
+  --x-on-coral:#1C3354; /* text on coral fills */
   --x-glass:none;
-  --x-good-fill:#8FCBF0;
+  --x-good-fill:#C2185B;
   --x-stage-fill:#FFFCF5;
   --x-page:#F6F0E3;
   --x-panel:none; --x-panel-shine:none;
@@ -28,20 +29,21 @@
   --x-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 2px rgba(60,45,20,.08),0 10px 28px -10px rgba(60,45,20,.18);
   --x-shadow-sm:inset 0 1px 0 rgba(255,255,255,.7),0 1px 2px rgba(60,45,20,.07),0 4px 12px -5px rgba(60,45,20,.15);
   --x-shadow-lift:inset 0 1px 0 rgba(255,255,255,.8),0 2px 4px rgba(60,45,20,.08),0 20px 40px -14px rgba(60,45,20,.28);
-  --x-shadow-btn:inset 0 1px 0 rgba(255,255,255,.45),0 1px 2px rgba(10,26,38,.15),0 6px 16px -6px rgba(29,104,150,.35);
+  --x-shadow-btn:inset 0 1px 0 rgba(255,255,255,.45),0 1px 2px rgba(10,26,38,.15),0 6px 16px -6px rgba(194,24,91,.35);
   --x-shadow-stage:var(--x-shadow);
   --x-font:"Outfit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --x-display:var(--x-font);
   --x-ease:cubic-bezier(0.16,1,0.3,1);
 }
-/* Dark mode, chosen with the sun/moon button (assets/theme-toggle.js): deep navy, same baby blue and coral. */
+/* Dark mode, chosen with the sun/moon button (assets/theme-toggle.js): deep navy, pink-magenta and coral. */
 :root[data-theme="dark"]{
   --x-bg:#0E1726; --x-page:#0E1726; --x-surface:#172338; --x-surface-2:#1F2D47; --x-ink:#E8EEF7; --x-muted:#A6B4CA; --x-line:rgba(232,238,247,.12);
   --x-stage:#172338; --x-stage-2:#1F2D47; --x-stage-3:#2A3A57; --x-stage-ink:#E8EEF7; --x-stage-muted:#A6B4CA; --x-stage-line:#3A4C6E; --x-stage-fill:#172338;
-  --x-accent:#8FCBF0; --x-violet:#8FCBF0; --x-pink:#8FCBF0; --x-blue:#8FCBF0; --x-cyan:#8FCBF0; --x-teal:#8FCBF0;
+  --x-accent:#F58AB5; --x-violet:#F58AB5; --x-pink:#F58AB5; --x-blue:#F58AB5; --x-cyan:#F58AB5; --x-teal:#F58AB5;
+  --x-primary:#F58AB5; --x-primary-on:#F58AB5; --x-primary-edge:#F58AB5; --x-primary-solid:#F58AB5; --x-progress:#F58AB5; --x-good-fill:#F58AB5; --x-on-primary:#1C3354;
   --x-green:#4CC170; --x-red:#F27C85; --x-yellow:#F4A57F;
   --x-good-wash:rgba(76,193,112,.16); --x-bad-wash:rgba(242,124,133,.15); --x-flag-wash:rgba(240,138,93,.2);
-  --x-good-ink:#86DB9E; --x-bad-ink:#FF9EA4; --x-primary-hover:#A7D7F4;
+  --x-good-ink:#86DB9E; --x-bad-ink:#FF9EA4; --x-primary-hover:#F9A6C8;
   --x-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 1px 2px rgba(0,0,0,.3),0 10px 28px -10px rgba(0,0,0,.55);
   --x-shadow-sm:inset 0 1px 0 rgba(255,255,255,.04),0 1px 2px rgba(0,0,0,.28),0 4px 12px -5px rgba(0,0,0,.45);
   --x-shadow-lift:inset 0 1px 0 rgba(255,255,255,.06),0 2px 4px rgba(0,0,0,.3),0 20px 40px -14px rgba(0,0,0,.65);
