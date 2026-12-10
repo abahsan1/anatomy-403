@@ -7,8 +7,8 @@
 
 :root,:root[data-theme="light"],:root[data-theme="dark"]{
   color-scheme:light;
-  --x-bg:#F6F0E3; --x-surface:#FFFCF5; --x-surface-2:#F1EADB; --x-ink:#16222D; --x-muted:#4A5663; --x-line:rgba(22,34,45,.1);
-  --x-stage:#FFFCF5; --x-stage-2:#F1EADB; --x-stage-3:#E2D8C4; --x-stage-ink:#16222D; --x-stage-muted:#4A5663; --x-stage-line:#CBBFA6;
+  --x-bg:#F6F0E3; --x-surface:#FFFCF5; --x-surface-2:#F1EADB; --x-ink:#1B365D; --x-muted:#4A5D7A; --x-line:rgba(22,34,45,.1);
+  --x-stage:#FFFCF5; --x-stage-2:#F1EADB; --x-stage-3:#E2D8C4; --x-stage-ink:#1B365D; --x-stage-muted:#4A5D7A; --x-stage-line:#CBBFA6;
   --x-accent:#1D6896;
   --x-violet:#1D6896; --x-pink:#1D6896; --x-blue:#1D6896; --x-cyan:#1D6896; --x-teal:#1D6896; --x-coral:#FFB162; --x-orange:#FFB162;
   --x-green:#2A7F3E; --x-red:#C0373F; --x-yellow:#6B4700;
@@ -16,7 +16,7 @@
   --x-good-ink:#18552A; --x-bad-ink:#8A2529;
   --x-progress:#8FCBF0;
   --x-primary:#8FCBF0; --x-primary-hover:#7ABFE9; --x-primary-on:#8FCBF0; --x-primary-edge:#8FCBF0; --x-primary-solid:#8FCBF0;
-  --x-on-primary:#0A1A26; /* text on baby-blue fills */
+  --x-on-primary:#1C3354; /* text on baby-blue fills */
   --x-glass:none;
   --x-good-fill:#8FCBF0;
   --x-stage-fill:#FFFCF5;
