@@ -243,6 +243,38 @@ body{background:var(--d-page);background-attachment:fixed;font-family:var(--d-fo
 .shell section{animation-delay:.24s}.shell section:nth-of-type(2){animation-delay:.3s}.shell section:nth-of-type(3){animation-delay:.36s}
 @media (prefers-reduced-motion: reduce){.resume,.list a,.pill{transition:none}.resume:hover,.list a:hover,.pill:hover{transform:none}}
 .jump-h{font:700 1.4rem var(--x-display);color:var(--x-ink);margin:0 2px 12px}
+/* Hero depth: a warm light behind the deck, grain, and a vignette toward the edges (pseudo-elements, never animated) */
+.hero{isolation:isolate}
+.hero::before,.hero::after{content:"";position:absolute;inset:-40px 0 0;z-index:-1;pointer-events:none}
+.hero::before{background:radial-gradient(42% 58% at 74% 46%,var(--x-glow),transparent 70%),radial-gradient(30% 40% at 22% 40%,var(--x-glow-2),transparent 70%)}
+.hero::after{background:radial-gradient(120% 95% at 50% 40%,transparent 55%,var(--x-vignette)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");background-size:auto,140px 140px}
+.count{z-index:1}
+.deck .face{box-shadow:var(--x-deck-shadow)}
+.deck .s2{box-shadow:var(--x-deck-shadow-2)}.deck .s3{box-shadow:var(--x-deck-shadow-3)}
+/* Character: the name on its own line in the accent, underlined by a one-beat ECG trace */
+.hero h1 .ln{display:inline-block}
+.hero h1 .who{position:relative;display:block;width:max-content;max-width:100%;color:var(--x-accent);padding-bottom:.14em}
+.hero h1 .ecg{position:absolute;left:0;right:0;bottom:-.06em;width:100%;height:.3em;overflow:visible}
+.hero h1 .ecg path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;opacity:.7;stroke-dasharray:1;stroke-dashoffset:0}
+/* Motion: headline rises line by line, the deck deals and fans in, the back cards breathe, the ECG beats once */
+.hero-copy > h1{animation:none}
+.hero h1 .ln,.hero h1 .who{animation:hero-word .9s cubic-bezier(.16,1,.3,1) both}
+.hero h1 > :nth-child(2){animation-delay:.12s}.hero h1 > :nth-child(3){animation-delay:.24s}
+@keyframes hero-word{from{opacity:0;transform:translateY(.22em)}}
+.hero h1 .ecg path{animation:ecg-draw 1.1s .7s cubic-bezier(.4,0,.2,1) both}
+@keyframes ecg-draw{from{stroke-dashoffset:1}}
+.deck .s3{--fx:18px;--fy:-14px;--fr:6deg;--br:-.9deg;--by:2px}
+.deck .s2{--fx:-16px;--fy:12px;--fr:-4deg;--br:.8deg;--by:-2px}
+.deck .sheet{animation:deck-fan .7s .25s cubic-bezier(.16,1,.3,1) both,deck-breathe 7s 1.2s ease-in-out infinite}
+.deck .s2{animation-duration:.7s,6.2s;animation-delay:.3s,1.6s}
+@keyframes deck-fan{from{translate:var(--fx) var(--fy);rotate:var(--fr)}}
+@keyframes deck-breathe{50%{rotate:var(--br);translate:0 var(--by)}}
+.count{perspective:900px}
+.deck{will-change:transform}
+.scrollcue{transition:opacity .4s var(--x-ease)}
+.scrollcue.gone{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion: reduce){.hero h1 .ln,.hero h1 .who,.hero h1 .ecg path,.deck .sheet{animation:none}}
+
 .card.jump{display:flex;align-items:center;justify-content:space-between;gap:20px;text-decoration:none;color:var(--x-ink);margin-bottom:22px;padding:26px 28px;overflow:hidden;transition:transform .25s var(--x-ease),box-shadow .25s var(--x-ease)}
 .card.jump:hover{transform:translateY(-3px);box-shadow:var(--x-shadow-lift)}
 .card.jump:focus-visible{outline:3px solid var(--x-accent);outline-offset:3px}
@@ -271,7 +303,7 @@ body{background:var(--d-page);background-attachment:fixed;font-family:var(--d-fo
 </nav>
 <header class="hero">
   <div class="hero-copy">
-    <p class="hello">Anatomy 403 practice</p>
+    <p class="hello" id="hello">Anatomy 403 practice</p>
     <h1 id="hero-h">Welcome.</h1>
     <div class="hero-act" id="hero-act"><a class="pill ghost" href="#dash">All lectures</a></div>
   </div>
@@ -390,6 +422,9 @@ body{background:var(--d-page);background-attachment:fixed;font-family:var(--d-fo
          <div class="jbar" role="img" aria-label="${done} of ${p.n} done"><i class="g" style="width:${gp}%"></i><i class="r" style="width:${pct-gp}%"></i></div>
          <span class="jn">${done}/${p.n} ${p.unit}s ${p.unit==="card"?"sorted":"done"}</span><span class="pill solid jgo">${p.i>=p.n?"Go again":"Continue"}</span></div>
          <svg class="jart" viewBox="0 0 220 150" aria-hidden="true"><rect x="40" y="38" width="86" height="108" rx="12" transform="rotate(-16 83 92)" fill="var(--x-stage-3)"/><rect x="70" y="30" width="86" height="108" rx="12" transform="rotate(-8 113 84)" fill="var(--x-surface)" stroke="var(--x-coral)" stroke-width="5"/><path d="M96 66l30 30M126 66l-30 30" stroke="var(--x-coral)" stroke-width="8" stroke-linecap="round" transform="rotate(-8 111 81)"/><rect x="116" y="18" width="86" height="112" rx="12" fill="var(--x-surface)" stroke="var(--x-green)" stroke-width="5"/><path d="M137 72l15 15 31-33" fill="none" stroke="var(--x-green)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M136 108h46M136 118h30" stroke="var(--x-primary)" stroke-width="5" stroke-linecap="round"/></svg>`;}}
+    // status line above the headline: only facts the page has; parts it lacks are left out
+    {const st=+(sessionStorage.getItem("a403-streak")||0),bits=["Exam "+cur.e.n,days!=null&&days>=0?whenText(days).replace(/^In /,"in ").replace(/^(Today|Tomorrow)$/,t=>t.toLowerCase()):"",cur.s.missed?cur.s.missed+" missed to review":"",st>=3?st+" right in a row":""].filter(Boolean);
+     $("hello").textContent=bits.length>1?bits.join(" · "):"Anatomy 403 practice";}
     {const a=$("hero-act"),m=cur.s.missed;
      a.innerHTML=(m?`<button class="pill ghost" type="button" id="hero-miss">Review ${m} missed</button>`:"")+`<a class="pill ghost" href="#current">All Exam ${cur.e.n} lectures</a>`;
      if(m)$("hero-miss").onclick=()=>studyMissed(cur.e);}
@@ -433,7 +468,8 @@ body{background:var(--d-page);background-attachment:fixed;font-family:var(--d-fo
     if(p.avatar){const im=new Image();im.alt="";im.referrerPolicy="no-referrer";im.src=p.avatar;im.onerror=()=>{el.textContent=t};el.appendChild(im)}else el.textContent=t};
   const show=st=>{const el=$("sync-st");el.textContent=st==="saved"?"Synced":st==="offline"?"Offline, saving here":st==="signed-out"?"This browser only":"Checking";el.className="st"+(st==="saved"?" ok":st==="offline"?" off":"")};
   const who=p=>{
-    {const f=p&&(p.name||"").trim().split(/\s+/)[0];$("hero-h").textContent=f?"Welcome back, "+f+".":"Welcome.";}
+    {const f=p&&(p.name||"").trim().split(/\s+/)[0];
+     $("hero-h").innerHTML=f?`<span class="ln">Welcome</span> <span class="ln">back,</span> <span class="who">${esc(f)}.<svg class="ecg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 7H40l3-2 3 2h4l2 2 3-9 3 10 2-3h4l3-2 3 2H100"/></svg></span>`:`<span class="ln">Welcome.</span>`;}
     $("acct-in").hidden=!p;$("acct-out").hidden=!!p;
     const top=$("acct");top.textContent="";top.href="/login";
     if(p){$("who-name").textContent=p.name||p.email.split("@")[0];$("who-email").textContent=p.email;face($("avatar"),p);
