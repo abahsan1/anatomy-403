@@ -6,7 +6,10 @@
  * The old token names stay so every page keeps working. */
 @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap");
 
-:root,:root[data-theme="light"],:root[data-theme="dark"]{
+/* In dark mode only the page is dark red: every card, chip and button keeps these light colours
+ * (the :where() list below), so the red frames cream panels instead of filling the screen. */
+:root,:root[data-theme="light"],:root[data-theme="dark"],
+:where(:root[data-theme="dark"]) :where(.card,.past,.chip,.xback,.mode-btn,.mode-menu .seg,.theme-btn,.cor,#cor-btn,.deck .face,.deck .sheet,.acct,.menu-btn,.btn.soft,.pill.ghost,.fc-round,.fc-big,.prov,.ghost,.who){
   color-scheme:light;
   --x-bg:#F6F0E3; --x-surface:#FFFCF5; --x-surface-2:#F1EADB; --x-ink:#1A1715; --x-muted:#5B544E; --x-line:rgba(26,23,21,.1);
   --x-stage:#FFFCF5; --x-stage-2:#F1EADB; --x-stage-3:#E2D8C4; --x-stage-ink:#1A1715; --x-stage-muted:#5B544E; --x-stage-line:#CBBFA6;
@@ -50,6 +53,14 @@
   --x-shadow-btn:inset 0 1px 0 rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.3),0 6px 16px -6px rgba(0,0,0,.5);
 }
 html:root[data-theme="dark"]{color-scheme:dark}
+/* the cream panels in dark mode: re-point the page-level and legacy colour names at the light values, and use dark text */
+:where(:root[data-theme="dark"]) :where(.card,.past,.chip,.xback,.mode-btn,.mode-menu .seg,.theme-btn,.cor,#cor-btn,.deck .face,.deck .sheet,.acct,.menu-btn,.btn.soft,.pill.ghost,.fc-round,.fc-big,.prov,.ghost,.who){
+  --d-card:var(--x-surface); --d-card-2:var(--x-surface-2); --d-line:var(--x-line); --d-ink:var(--x-ink); --d-muted:var(--x-muted);
+  --bg:var(--x-bg); --surface:var(--x-surface); --fg:var(--x-ink); --muted:var(--x-muted); --line:var(--x-line);
+  --accent:var(--x-ink); --accent-soft:var(--x-surface-2); --good:var(--x-green); --good-soft:var(--x-good-wash);
+  --bad:var(--x-red); --bad-soft:var(--x-bad-wash); --warn:var(--x-yellow);
+  color:var(--x-ink);
+}
 .theme-btn{display:inline-grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;border:1px solid var(--x-line);background:var(--x-surface);color:var(--x-ink);cursor:pointer;box-shadow:var(--x-shadow-sm);transition:background-color .2s var(--x-ease),transform .2s var(--x-ease)}
 .theme-btn:hover{background:var(--x-surface-2);transform:rotate(-12deg)}
 .theme-btn:focus-visible{outline:3px solid var(--x-accent);outline-offset:3px}
