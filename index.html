@@ -258,10 +258,10 @@ html:not(.intro):not(.intro-fly) #intro{display:none}
 #intro .intro-logo svg{filter:drop-shadow(0 0 3px color-mix(in srgb,currentColor 55%,transparent)) drop-shadow(0 0 10px color-mix(in srgb,currentColor 25%,transparent))}
 #intro .intro-logo{position:absolute;left:0;top:0;transform-origin:0 0;color:var(--x-ink);pointer-events:none;will-change:transform}
 #intro .il-w{display:inline-block;filter:drop-shadow(0 0 4px color-mix(in srgb,currentColor 35%,transparent))}
-#intro .slot{display:inline-block;position:relative;vertical-align:top;overflow:hidden;padding:.05em 0 .25em;margin:-.05em 0 -.25em}
+#intro .slot{display:inline-block;position:relative;line-height:1;vertical-align:top;overflow:hidden;padding:.05em 0 .25em;margin:-.05em 0 -.25em;-webkit-mask-image:linear-gradient(transparent,#000 .12em,#000 calc(100% - .14em),transparent);mask-image:linear-gradient(transparent,#000 .12em,#000 calc(100% - .14em),transparent)}
 #intro .slot .fin{visibility:hidden}
 #intro .slot .reel{position:absolute;left:50%;top:.05em;display:flex;flex-direction:column;align-items:center;translate:-50% 0}
-#intro .slot .reel span{display:block;height:1.6em}
+#intro .slot .reel span{display:block;height:1.6em;line-height:1}
 
 /* Hero depth: a warm light behind the deck, a halftone dot screen that fades in toward the cards, and a vignette toward the edges (pseudo-elements, never animated) */
 .hero{isolation:isolate}
