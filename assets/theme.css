@@ -53,6 +53,8 @@
   --x-shadow-btn:inset 0 1px 0 rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.3),0 6px 16px -6px rgba(0,0,0,.5);
 }
 html:root[data-theme="dark"]{color-scheme:dark}
+/* outline buttons have no fill of their own: give them cream so their dark text reads on the red page */
+:where(:root[data-theme="dark"]) .pill.ghost{background:var(--x-surface)}
 /* selected chips are oxblood like the page, so give them a cream edge */
 :where(:root[data-theme="dark"]) .chip[aria-pressed="true"]{box-shadow:0 0 0 2px var(--x-surface)}
 /* the cream panels in dark mode: re-point the page-level and legacy colour names at the light values, and use dark text */

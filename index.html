@@ -174,11 +174,11 @@ body{background:var(--d-page);background-attachment:fixed;font-family:var(--d-fo
 .deck .face{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;padding:clamp(22px,3vw,32px);border-radius:var(--x-r-xl);background:var(--x-surface-2);border:1px solid var(--x-line);-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .deck .back{transform:rotateY(180deg);background:var(--x-primary);border-color:var(--x-primary);color:var(--x-on-primary)}
 .deck .fl{font-weight:600;font-size:.88rem;color:var(--x-accent)}
-.deck .back .fl{color:rgba(10,26,38,.7)}
+.deck .back .fl{color:color-mix(in srgb,var(--x-on-primary) 82%,transparent)}
 .deck .ft{font-size:clamp(1.2rem,2.1vw,1.55rem);font-weight:600;line-height:1.3;overflow-wrap:break-word}
 .deck .back .ft{font-size:clamp(1.5rem,2.8vw,2.1rem);font-weight:700}
 .deck .ff{margin-top:auto;display:flex;justify-content:space-between;gap:12px;font-size:.88rem;font-weight:500;color:var(--x-muted)}
-.deck .back .ff{color:rgba(10,26,38,.7)}
+.deck .back .ff{color:color-mix(in srgb,var(--x-on-primary) 82%,transparent)}
 .deck .flip:focus-visible{outline:2px solid var(--x-ink);outline-offset:4px}
 .deck-act{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:28px}
 .pill.solid{background:var(--x-primary);border:1px solid var(--x-primary);color:var(--x-on-primary);font-weight:600}
