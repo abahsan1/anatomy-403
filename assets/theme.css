@@ -1,32 +1,33 @@
-/* Anatomy 403 shared theme: light study app in the MP072 palette. Palladian page, light Oatmeal panels and flashcards,
- * navy (Blue Fantastic / Abyssal Anchorfish Blue) for text and buttons, Burning Flame for progress and highlights,
- * a deep Truffle Trouble for small accent labels. One bold sans (Outfit), solid pill buttons.
- * Meaning colours: green = right, red = wrong or crossed out, amber = flagged.
+/* Anatomy 403 shared theme: Quizlet-style dark study app in near-black and dark cherry.
+ * Wine-tinted near-black page, raised rounded panels, one bold geometric sans (Outfit),
+ * solid pill buttons, filled answer tiles; one dark cherry for actions, the current choice and progress,
+ * a light cherry for small labels and links.
+ * Meaning colours: green = right, red = wrong or crossed out, yellow = flagged.
  * The old token names stay so every page keeps working. */
 @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap");
 
 :root,:root[data-theme="light"],:root[data-theme="dark"]{
-  color-scheme:light;
-  --x-bg:#EEE9DF; --x-surface:#D6CFC1; --x-surface-2:#E3DDD2; --x-ink:#1B2632; --x-muted:#3B4655; --x-line:rgba(27,38,50,.12);
-  --x-stage:#D6CFC1; --x-stage-2:#E3DDD2; --x-stage-3:#C2B9A8; --x-stage-ink:#1B2632; --x-stage-muted:#3B4655; --x-stage-line:#A99F8C;
-  --x-accent:#7A3826;
-  --x-violet:#7A3826; --x-pink:#7A3826; --x-blue:#7A3826; --x-cyan:#7A3826; --x-teal:#7A3826; --x-coral:#FFB162; --x-orange:#FFB162;
-  --x-green:#2A7F3E; --x-red:#B8343A; --x-yellow:#5E3E00;
-  --x-good-wash:rgba(42,127,62,.16); --x-bad-wash:rgba(184,52,58,.13); --x-flag-wash:rgba(255,177,98,.35);
-  --x-good-ink:#18552A; --x-bad-ink:#8A2529;
-  --x-progress:#FFB162;
-  --x-primary:#2C3B4D; --x-primary-hover:#1B2632; --x-primary-on:#2C3B4D; --x-primary-edge:#2C3B4D; --x-primary-solid:#2C3B4D;
+  color-scheme:dark;
+  --x-bg:#100B0E; --x-surface:#1F171B; --x-surface-2:#2B2025; --x-ink:#F7F2F3; --x-muted:#B8AAAF; --x-line:rgba(255,255,255,.07);
+  --x-stage:#1F171B; --x-stage-2:#2B2025; --x-stage-3:#3A2B32; --x-stage-ink:#F7F2F3; --x-stage-muted:#B8AAAF; --x-stage-line:rgba(255,255,255,.18);
+  --x-accent:#F28DA8;
+  --x-violet:#F28DA8; --x-pink:#F28DA8; --x-blue:#F28DA8; --x-cyan:#F28DA8; --x-teal:#F28DA8; --x-coral:#FFB162; --x-orange:#FFB162;
+  --x-green:#23B26D; --x-red:#F0525C; --x-yellow:#FFC23D;
+  --x-good-wash:rgba(35,178,109,.16); --x-bad-wash:rgba(240,82,92,.15); --x-flag-wash:rgba(255,194,61,.14);
+  --x-good-ink:#7FE08A; --x-bad-ink:#FF8F96;
+  --x-progress:#B3264F;
+  --x-primary:#8C1C3E; --x-primary-hover:#A3234A; --x-primary-on:#8C1C3E; --x-primary-edge:#8C1C3E; --x-primary-solid:#8C1C3E;
   --x-glass:none;
-  --x-good-fill:#2C3B4D;
-  --x-stage-fill:#D6CFC1;
-  --x-page:#EEE9DF;
+  --x-good-fill:#8C1C3E;
+  --x-stage-fill:#1F171B;
+  --x-page:#100B0E;
   --x-panel:none; --x-panel-shine:none;
   --x-r-sm:8px; --x-r-md:12px; --x-r-lg:16px; --x-r-xl:24px; --x-r-btn:999px; --x-r-pill:999px;
-  /* depth: a soft white top highlight plus two soft navy shadows (close and far) */
-  --x-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 2px rgba(27,38,50,.12),0 10px 28px -10px rgba(27,38,50,.28);
-  --x-shadow-sm:inset 0 1px 0 rgba(255,255,255,.35),0 1px 2px rgba(27,38,50,.1),0 4px 12px -5px rgba(27,38,50,.22);
-  --x-shadow-lift:inset 0 1px 0 rgba(255,255,255,.4),0 2px 4px rgba(27,38,50,.12),0 20px 40px -14px rgba(27,38,50,.4);
-  --x-shadow-btn:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(27,38,50,.3),0 6px 16px -6px rgba(27,38,50,.45);
+  /* depth: a faint top highlight plus two soft near-black shadows (close and far) */
+  --x-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 1px 2px rgba(0,0,0,.4),0 10px 28px -8px rgba(0,0,0,.6);
+  --x-shadow-sm:inset 0 1px 0 rgba(255,255,255,.05),0 1px 2px rgba(0,0,0,.35),0 4px 12px -4px rgba(0,0,0,.5);
+  --x-shadow-lift:inset 0 1px 0 rgba(255,255,255,.07),0 2px 4px rgba(0,0,0,.4),0 20px 40px -12px rgba(0,0,0,.75);
+  --x-shadow-btn:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.45),0 6px 16px -6px rgba(140,28,62,.7);
   --x-shadow-stage:var(--x-shadow);
   --x-font:"Outfit", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --x-display:var(--x-font);
