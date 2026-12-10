@@ -8,6 +8,7 @@
   css.textContent = `
 .sk{display:inline-flex;align-items:center;gap:3px;margin-right:10px;padding:1px 8px 1px 4px;border-radius:999px;background:var(--x-primary);color:var(--x-on-primary);font-weight:800;line-height:1.5;vertical-align:middle;transform-origin:50% 60%}
 .sk[hidden]{display:none}
+#view .meta .sk b{color:inherit}
 .sk-fire{width:13px;height:16px;margin-top:-4px;flex:none}
 .sk-fire .fb{opacity:0}
 .sk-fire .fa{animation:sk-fa .36s steps(1,end) infinite}.sk-fire .fb{animation:sk-fb .36s steps(1,end) infinite}
