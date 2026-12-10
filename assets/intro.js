@@ -44,6 +44,8 @@
       t.setAttribute("mask", `url(#il-m${k})`);
       ws.append(t); words.push({ t, pen: ws.querySelector(`#il-m${k} .il-pen`), d: lw + soft + 2 });
     }
+    ws.style.transformOrigin = "0 50%"; ws.style.transform = "scale(1.6)";
+    ws.style.marginRight = (box.width * 0.6) + "px";
     logo.append(ws);
   }
   const bg = document.createElement("div");
@@ -80,6 +82,8 @@
     root.classList.add("intro-fly");
     root.classList.remove("intro");
     go(svg, [{ strokeWidth: thin }, { strokeWidth: thick }], { duration: 800, easing: ease });
+    const wsv = logo.querySelector(".il-w");
+    if (wsv) go(wsv, [{ transform: "scale(1.6)", marginRight: wsv.style.marginRight }, { transform: "scale(1)", marginRight: "0px" }], { duration: 800, easing: ease });
     words.forEach(({ t }) => go(t, [{ fillOpacity: 0 }, { fillOpacity: 1 }], { duration: 500, delay: 150, easing: "ease-out" }));
     go(bg, [{ opacity: 1 }, { opacity: 0 }], { duration: 600, easing: "ease-out" });
     go(logo, [{ transform: from }, { transform: `translate(${b.left}px,${b.top}px) scale(1)` }], { duration: 800, easing: ease })
