@@ -31,7 +31,7 @@
 .cor-m.a{align-self:flex-start;background:var(--x-surface-2);border-bottom-left-radius:6px}
 .cor-m.err{align-self:flex-start;background:var(--x-bad-wash,rgba(240,82,92,.15));color:var(--x-bad-ink,#FF8F96)}
 .cor-m.wait{display:flex;gap:10px;align-items:center;padding:11px 14px}
-.cor-orb{flex:none;width:20px;height:20px;overflow:visible;fill:var(--x-accent)}.cor-orb g{transform-origin:0 0;animation:cor-breathe 3.2s cubic-bezier(.45,0,.55,1) infinite}.cor-orb g:nth-child(2){animation-delay:.2s}.cor-orb g:nth-child(3){animation-delay:.4s}@keyframes cor-breathe{0%,100%{transform:scale(.7);opacity:.4}50%{transform:scale(1);opacity:1}}
+.cor-orb{flex:none;width:24px;height:24px}
 .cor-say{font-weight:600;background:linear-gradient(90deg,var(--x-muted) 0%,var(--x-muted) 40%,var(--x-ink) 50%,var(--x-muted) 60%,var(--x-muted) 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:cor-shine 2s linear infinite;transition:opacity .25s ease}
 @keyframes cor-shine{from{background-position:100% 0}to{background-position:-50% 0}}
 .cor-m.typing::after{content:"";display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-2px;background:var(--x-orange,#FFB162);animation:cor-caret 1s steps(1) infinite}
@@ -44,7 +44,7 @@
 .cor-form textarea:focus{outline:none;border-color:var(--x-primary)}
 .cor-form button{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--x-primary);color:var(--x-on-primary);font:600 .95rem var(--x-font,system-ui);cursor:pointer}
 .cor-form button:disabled{opacity:.5;cursor:default}
-@media (prefers-reduced-motion: reduce){#cor-btn,#cor-btn .lab{transition:none}#cor-btn img{animation:none}.cor-orb g,.cor-say{animation:none}.cor-say{color:var(--x-muted);background:none}.cor-m.typing::after{animation:none}.cor-w{animation:none}}`;
+@media (prefers-reduced-motion: reduce){#cor-btn,#cor-btn .lab{transition:none}#cor-btn img{animation:none}.cor-say{animation:none}.cor-say{color:var(--x-muted);background:none}.cor-m.typing::after{animation:none}.cor-w{animation:none}}`;
   document.head.appendChild(css);
 
   const btn = document.createElement("button");
@@ -83,6 +83,25 @@
     panel.addEventListener("keydown", e => { if (e.key === "Escape") { toggle(false); btn.focus(); } });
     render();
   }
+  // 3D breathing orb: points on a sphere (golden-angle spiral), turned and drawn nearest-largest; stops when its bubble leaves the page
+  function orb(c) {
+    const N = 72, pts = [], px = 24, dpr = Math.min(devicePixelRatio || 1, 3), g = c.getContext("2d");
+    c.width = c.height = px * dpr; g.scale(dpr, dpr);
+    for (let i = 0; i < N; i++) { const y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y), a = i * 2.39996; pts.push([Math.cos(a) * r, y, Math.sin(a) * r]); }
+    const col = getComputedStyle(c).getPropertyValue("--x-accent").trim() || "#c4553d", still = matchMedia("(prefers-reduced-motion: reduce)").matches, t0 = performance.now();
+    const frame = now => {
+      if (!c.isConnected) return;
+      const t = (now - t0) / 1000, breath = .5 - .5 * Math.cos(t * Math.PI * 2 / 3.4), R = px * (.3 + .1 * breath);
+      const ry = t * .7, cy = Math.cos(ry), sy = Math.sin(ry), tx = .45, cx = Math.cos(tx), sx = Math.sin(tx);
+      g.clearRect(0, 0, px, px); g.fillStyle = col;
+      pts.map(([x, y, z]) => { const x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y1 = y * cx - z1 * sx, z2 = y * sx + z1 * cx; return [x1, y1, z2]; })
+        .sort((a, b) => a[2] - b[2])
+        .forEach(([x, y, z]) => { const d = (z + 1) / 2, p = 1 + z * .18; g.globalAlpha = (.18 + .82 * d) * (.55 + .45 * breath); g.beginPath(); g.arc(px / 2 + x * R * p, px / 2 + y * R * p, .55 + .75 * d, 0, 7); g.fill(); });
+      if (!still) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+
   function bubble(cls, text) { const d = document.createElement("div"); d.className = "cor-m " + cls; d.textContent = text; log.appendChild(d); return d; }
   function render() {
     log.textContent = "";
@@ -140,10 +159,11 @@
     busy = true; send.disabled = true; ta.value = ""; ta.style.height = "";
     msgs.push({ role: "user", content: text }); render();
     const wait = bubble("a wait", "");
-    // thinking: a dot orb breathing in and out, rings a beat apart, beside a shimmering status that cycles through what Cor is doing
-    wait.innerHTML = '<svg class="cor-orb" viewBox="-10 -10 20 20" aria-hidden="true"><g><circle r="1.5"/></g><g><circle cx="4.20" cy="0.00" r="1.1"/><circle cx="2.10" cy="3.64" r="1.1"/><circle cx="-2.10" cy="3.64" r="1.1"/><circle cx="-4.20" cy="0.00" r="1.1"/><circle cx="-2.10" cy="-3.64" r="1.1"/><circle cx="2.10" cy="-3.64" r="1.1"/></g><g><circle cx="7.45" cy="2.31" r="0.85"/><circle cx="5.30" cy="5.72" r="0.85"/><circle cx="1.73" cy="7.61" r="0.85"/><circle cx="-2.31" cy="7.45" r="0.85"/><circle cx="-5.72" cy="5.30" r="0.85"/><circle cx="-7.61" cy="1.73" r="0.85"/><circle cx="-7.45" cy="-2.31" r="0.85"/><circle cx="-5.30" cy="-5.72" r="0.85"/><circle cx="-1.73" cy="-7.61" r="0.85"/><circle cx="2.31" cy="-7.45" r="0.85"/><circle cx="5.72" cy="-5.30" r="0.85"/><circle cx="7.61" cy="-1.73" r="0.85"/></g></svg><span class="cor-say">Thinking</span>'; wait.setAttribute("role", "status");
+    // thinking: a 3D dot sphere turning slowly and breathing in and out, beside a shimmering status that cycles through what Cor is doing
+    wait.innerHTML = '<canvas class="cor-orb" aria-hidden="true"></canvas><span class="cor-say">Thinking</span>'; wait.setAttribute("role", "status");
     const say = wait.querySelector(".cor-say"), steps = ["Thinking", "Checking the slides", "Reading the lecture", "Tracing the anatomy", "Putting it together"];
     let step = 0;
+    orb(wait.querySelector(".cor-orb"));
     const cycle = setInterval(() => {
       if (!wait.isConnected) return clearInterval(cycle);
       say.style.opacity = 0;
