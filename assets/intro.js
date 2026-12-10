@@ -41,11 +41,16 @@
       t.setAttribute("style", `font:${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily};letter-spacing:${cs.letterSpacing}`);
       const lw = lb.width, lh = lb.height, y0 = lb.top - box.top, k = words.length, soft = lh * 1.6;
       ws.insertAdjacentHTML("afterbegin", `<defs><linearGradient id="il-g${k}" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset="${(1 - soft / (lw + soft)).toFixed(3)}" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="il-m${k}" maskUnits="userSpaceOnUse"><rect class="il-pen" x="${-(lw + soft)}" y="${y0 - lh}" width="${lw + soft}" height="${lh * 3}" fill="url(#il-g${k})"/></mask></defs>`);
-      t.setAttribute("mask", `url(#il-m${k})`);
-      ws.append(t); words.push({ t, pen: ws.querySelector(`#il-m${k} .il-pen`), d: lw + soft + 2 });
+      // the font builds letters from overlapping pieces, so a stroke would draw the crossings inside them; instead the
+      // outline is the filled glyph grown by a hair minus the glyph itself (#il-o), which leaves only the silhouette
+      const g = document.createElementNS(NS, "g"), o = t.cloneNode(true);
+      g.setAttribute("mask", `url(#il-m${k})`);
+      o.setAttribute("class", "il-o"); o.setAttribute("filter", "url(#il-o)");
+      g.append(o, t); ws.append(g);
+      words.push({ t, o, pen: ws.querySelector(`#il-m${k} .il-pen`), d: lw + soft + 2 });
     }
+    ws.insertAdjacentHTML("afterbegin", `<defs><filter id="il-o" x="-5%" y="-20%" width="110%" height="140%"><feMorphology in="SourceGraphic" operator="dilate" radius=".45" result="d"/><feComposite in="d" in2="SourceAlpha" operator="out"/></filter></defs>`);
     ws.style.transformOrigin = "0 50%"; ws.style.transform = "scale(1.6)";
-    ws.style.marginRight = (box.width * 0.6) + "px";
     logo.append(ws);
   }
   const bg = document.createElement("div");
@@ -58,7 +63,9 @@
   const go = (el, kf, o) => { const a = el.animate(kf, { fill: "both", ...o }); anims.push(a); return a; };
   const ease = "cubic-bezier(.65,0,.35,1)";
   // centred at 3x; transform-origin 0 0 so the flight lands exactly on the header logo's box
-  const w = logo.offsetWidth, h = logo.offsetHeight, S = Math.min(5.5, innerWidth * 0.82 / w);
+  // the words draw at 1.6x by transform alone (no layout change mid-flight), so add their overflow when centring
+  const wsv = logo.querySelector(".il-w");
+  const w = logo.offsetWidth + (wsv ? wsv.getBoundingClientRect().width * 0.6 / 1.6 : 0), h = logo.offsetHeight, S = Math.min(5.5, innerWidth * 0.82 / w);
   const from = `translate(${(innerWidth - w * S) / 2}px,${(innerHeight - h * S) / 2}px) scale(${S})`;
   logo.style.transform = from;
 
@@ -82,11 +89,18 @@
     root.classList.add("intro-fly");
     root.classList.remove("intro");
     go(svg, [{ strokeWidth: thin }, { strokeWidth: thick }], { duration: 800, easing: ease });
-    const wsv = logo.querySelector(".il-w");
-    if (wsv) go(wsv, [{ transform: "scale(1.6)", marginRight: wsv.style.marginRight }, { transform: "scale(1)", marginRight: "0px" }], { duration: 800, easing: ease });
-    words.forEach(({ t }) => go(t, [{ fillOpacity: 0 }, { fillOpacity: 1 }], { duration: 500, delay: 150, easing: "ease-out" }));
+    if (wsv) go(wsv, [{ transform: "scale(1.6)" }, { transform: "scale(1)" }], { duration: 800, easing: ease });
+    words.forEach(({ t, o }) => {
+      go(t, [{ fillOpacity: 0 }, { fillOpacity: 1 }], { duration: 500, delay: 150, easing: "ease-out" });
+      go(o, [{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: 250, easing: "ease-out" });
+    });
     go(bg, [{ opacity: 1 }, { opacity: 0 }], { duration: 600, easing: "ease-out" });
     go(logo, [{ transform: from }, { transform: `translate(${b.left}px,${b.top}px) scale(1)` }], { duration: 800, easing: ease })
-      .finished.then(finish, finish);
+      .finished.then(() => {
+        // hand over by crossfade: the copy fades out on top of the real header logo as it fades in
+        if (done) return;
+        go(brand, [{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
+        go(logo, [{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: "ease-in" }).finished.then(finish, finish);
+      }, finish);
   }, 1750);
 })();
