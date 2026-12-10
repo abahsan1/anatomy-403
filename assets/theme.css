@@ -53,7 +53,10 @@ html:root[data-theme="dark"]{color-scheme:dark}
 .theme-btn:focus-visible{outline:3px solid var(--x-accent);outline-offset:3px}
 .theme-btn svg{width:20px;height:20px}
 .xback+.theme-btn{margin-left:8px;vertical-align:top}
-html.theme-anim,html.theme-anim *{transition:background-color .35s ease,border-color .35s ease,color .35s ease!important}
+.theme-btn .ti{display:grid;place-items:center}
+/* theme switch: the new theme grows in a circle from the button (assets/theme-toggle.js drives the clip-path) */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){z-index:2}
 @media (prefers-reduced-motion:reduce){.theme-btn{transition:none}.theme-btn:hover{transform:none}}
 html{background:var(--x-bg)}
 html body{background:transparent;-webkit-font-smoothing:antialiased}
