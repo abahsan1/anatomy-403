@@ -114,6 +114,33 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .fc-b .ans{font-size:1.6rem}
 @media (hover:hover){.fc3d:hover .fc-inner{transform:translateY(-3px)}.fc3d.on:hover .fc-inner{transform:rotateY(180deg) translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){.fc-inner{transition:none}}
+.fc-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 10px}
+.fc-count{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:1rem}
+.fc-count b{min-width:46px;height:34px;padding:0 12px;display:inline-grid;place-items:center;border-radius:999px;border:1.5px solid currentColor;font-size:1.05rem}
+.fc-count.learn{color:var(--x-yellow)}.fc-count.know{color:var(--x-good-ink)}
+.fc-pos{color:var(--x-muted);font-weight:600;font-size:.92rem;text-align:center}
+.fc-face{min-height:min(440px,64vh);padding:0!important;gap:0!important;overflow:hidden}
+.fc-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 22px 0;min-height:44px}
+.fc-head .tag{text-align:right;font-size:.8rem}
+.fc-hint{border:0;background:none;font:600 .95rem var(--x-font);color:var(--x-ink);display:inline-flex;gap:8px;align-items:center;cursor:pointer;padding:6px 10px;margin:-6px -10px;border-radius:10px;white-space:nowrap}
+.fc-hint svg{width:20px;height:20px}.fc-hint:hover:not(:disabled){background:var(--x-stage-2)}.fc-hint:disabled{opacity:.5;cursor:default}
+.fc-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:22px clamp(22px,5vw,60px)}
+.card.flash.fc-f .front{font-size:clamp(1.35rem,2.7vw,2.05rem);line-height:1.3;font-weight:500}
+.card.flash.fc-b .ans{font-size:clamp(1.55rem,3vw,2.25rem)}
+.fc-hinttext{color:var(--x-muted);margin:0;font-size:1rem}.fc-hinttext .pat{font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--x-accent)}
+.fc-keys{background:var(--x-primary);color:var(--x-on-primary);text-align:center;padding:13px 18px;font-weight:500;font-size:.95rem}
+.fc-keys kbd{display:inline-block;background:var(--x-surface);color:var(--x-ink);border:1.5px solid var(--x-on-primary);border-bottom-width:3px;border-radius:7px;padding:1px 9px;font:700 .85rem var(--x-font);margin:0 4px}
+@media (hover:none){.k-desk{display:none}}@media (hover:hover){.k-touch{display:none}}
+.fc-ctrl{display:flex;align-items:center;gap:16px;margin-top:18px}.fc-ctrl .spacer{flex:1}
+.fc-big{width:100px;height:62px;border-radius:999px;border:1.5px solid var(--x-line);background:var(--x-surface);display:grid;place-items:center;cursor:pointer;box-shadow:var(--x-shadow-sm);transition:transform .15s var(--x-ease),background-color .2s var(--x-ease),border-color .2s var(--x-ease)}
+.fc-big svg{width:30px;height:30px}.fc-big.no{color:var(--x-red)}.fc-big.yes{color:var(--x-green)}
+.fc-big.no:hover{background:var(--x-bad-wash);border-color:var(--x-red)}.fc-big.yes:hover{background:var(--x-good-wash);border-color:var(--x-green)}
+.fc-big:hover{transform:translateY(-2px)}.fc-big:active{transform:scale(.96)}
+.fc-round{width:50px;height:50px;border-radius:50%;border:1.5px solid var(--x-line);background:var(--x-surface);color:var(--x-ink);display:grid;place-items:center;cursor:pointer}
+.fc-round svg{width:22px;height:22px}.fc-round:disabled{opacity:.4;cursor:default}.fc-round:hover:not(:disabled){background:var(--x-stage-2)}
+.fc-big:focus-visible,.fc-round:focus-visible,.fc-hint:focus-visible{outline:3px solid var(--x-accent);outline-offset:3px}
+@media (max-width:420px){.fc-big{width:84px;height:56px}.fc-count{font-size:.85rem;gap:6px}.fc-count b{min-width:38px;height:30px}}
+@media (prefers-reduced-motion:reduce){.fc-big{transition:none}}
 .nav .again{border-color:var(--bad);color:var(--bad)}
 .nav .got{border-color:var(--good);color:var(--good)}
 .lo{margin:10px 0 0;font-size:.8rem;color:var(--muted);line-height:1.4}
@@ -165,6 +192,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 <style>@media (min-width:561px) and (max-width:899px){.seg{grid-template-columns:repeat(3,1fr)}}.chip:disabled{opacity:.5;cursor:default}</style>
 <script src="/assets/sync.js"></script>
 <script src="/assets/cor-chat.js" defer></script>
+<script src="/assets/mode-menu.js" defer></script>
 
 <div class="wrap">
  <aside class="side">
@@ -699,7 +727,7 @@ function fmtHint(c){
 }
 const needsChoices=q=>/\bNOT\b|EXCEPT/.test(q.q);
 
-let fc={src:'missed',deck:[],i:0,got:0};
+let fc={src:'missed',deck:[],i:0,got:0,learn:0,hist:[]};
 function buildDeck(src){
   const inLec=l=>!st.lec||l===st.lec, cards=[];
   QUESTIONS.forEach(q=>{if(!inLec(q.l))return;const k=qKey(q);
@@ -716,13 +744,13 @@ function cardFromKey(k){
   if(k.startsWith('l:')){const [img,n]=k.slice(2).split('|');const f=FBY.get(img);const a=f&&f.answers.find(x=>String(x.n)===n);return a?{type:'l',f,a,key:k}:null}
   const q=QBY().get(k);return q?{type:'q',q,key:k}:null;
 }
-function saveFC(){putSess('fc',{deck:fc.deck.map(c=>c.key),i:fc.i,got:fc.got,flipped:!!fc.flipped});try{localStorage.setItem('gi-fcsrc',fc.src)}catch(e){}}
+function saveFC(){putSess('fc',{deck:fc.deck.map(c=>c.key),i:fc.i,got:fc.got,learn:fc.learn,hist:fc.hist,flipped:!!fc.flipped});try{localStorage.setItem('gi-fcsrc',fc.src)}catch(e){}}
 function startFC(src,fresh){
   if(src)fc.src=src;
   if(!fresh){const s=getSess('fc');
     if(s&&s.deck){const deck=s.deck.map(cardFromKey).filter(Boolean);
-      if(deck.length){fc={src:fc.src,deck,i:Math.min(s.i,deck.length),got:s.got,flipped:s.flipped};renderFC(true);return}}}
-  fc={src:fc.src,deck:shuffle(buildDeck(fc.src)),i:0,got:0,flipped:false};
+      if(deck.length){fc={src:fc.src,deck,i:Math.min(s.i,deck.length),got:s.got,learn:s.learn||0,hist:s.hist||[],flipped:s.flipped};renderFC(true);return}}}
+  fc={src:fc.src,deck:shuffle(buildDeck(fc.src)),i:0,got:0,learn:0,hist:[],flipped:false};
   renderFC();
 }
 try{const s=localStorage.getItem('gi-fcsrc');if(s)fc.src=s}catch(e){}
@@ -746,7 +774,7 @@ function renderFC(replay){
     wireSrc();$('#goall').onclick=()=>startFC('all');return;
   }
   if(fc.i>=n){
-    view.innerHTML=srcChips()+`<div class="card done" style="margin-top:14px"><h2>Deck done</h2><p>${fc.got} card${fc.got===1?'':'s'} marked "Got it"${fc.src==='missed'?' and removed from your misses':''}.</p><div class="nav" style="justify-content:center"><button class="btn primary" id="again">Go again</button></div></div>`;
+    view.innerHTML=srcChips()+`<div class="card done" style="margin-top:14px"><h2>Deck done</h2><p>${fc.got} known, ${fc.learn} still learning${fc.src==='missed'?' and removed from your misses':''}.</p><div class="nav" style="justify-content:center"><button class="btn primary" id="again">Go again</button></div></div>`;
     wireSrc();$('#again').onclick=()=>startFC(null,true);return;
   }
   const c=fc.deck[fc.i];
@@ -763,25 +791,46 @@ function renderFC(replay){
   else{tag=LECT[c.f.lec]+' · lab image';front=`<div class="front">What is structure <span class="num" style="display:inline-grid;vertical-align:middle;margin:0 2px">${c.a.n}</span>?</div>
     <div class="plate"><img src="${IMG[c.f.img]}" alt="Lab image with numbered structures" style="cursor:pointer"></div><div><button class="btn" id="fczoom" style="padding:6px 12px;font-size:.82rem">Enlarge image</button></div>`;
     back=`<div class="ans">${esc(c.a.a)}</div>`;}
-  view.innerHTML=srcChips()+`<div class="meta"><span>Card ${fc.i+1} of ${n} · ${restartBtn}</span><span class="score">${left} left · <b>${fc.got}</b> got it</span></div>
+  const one=c.type==='l'?c.a.a:c.type==='q'&&!Array.isArray(c.q.c)&&wc(c.q.c)<=6?c.q.c:null;
+  const pat=one?one.split(/\s+/).map(w=>w[0]+w.slice(1).replace(/[A-Za-z0-9]/g,'_')).join(' '):'';
+  const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  view.innerHTML=srcChips()+`<div class="fc-top"><span class="fc-count learn"><b>${fc.learn}</b>Still learning</span><span class="fc-pos">${fc.i+1} / ${n} · ${restartBtn}</span><span class="fc-count know">Know<b>${fc.got}</b></span></div>
   <div class="progress"><i style="width:${fc.i/n*100}%"></i></div>
   <div class="fc3d" id="flash" tabindex="0" role="button" aria-label="Flip card to see the answer"><div class="fc-inner">
-   <div class="card flash fc-face fc-f"><span class="tag">${tag}</span>${front}
-    <div class="fmt"><span class="fl">Answer format</span><span>${esc(fmtHint(c))}</span></div><div class="tapnote">Tap the card to flip it</div></div>
-   <div class="card flash fc-face fc-b" aria-hidden="true"><span class="tag">Answer</span>${back}<div class="tapnote">Tap to flip back</div></div>
+   <div class="card flash fc-face fc-f"><div class="fc-head"><button class="fc-hint" id="fchint" type="button">${I('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>')}Get a hint</button><span class="tag">${tag}</span></div>
+    <div class="fc-body">${front}<p class="fc-hinttext" id="fchinttext" hidden>${esc(fmtHint(c))}${pat?' · <span class="pat">'+esc(pat)+'</span>':''}</p></div>
+    <div class="fc-keys"><span class="k-desk">Press <kbd>Space</kbd> or click the card to flip</span><span class="k-touch">Tap the card to flip</span></div></div>
+   <div class="card flash fc-face fc-b" aria-hidden="true"><div class="fc-head"><span class="tag">Answer</span></div><div class="fc-body">${back}</div>
+    <div class="fc-keys"><span class="k-desk">Press <kbd>←</kbd> if you're still learning it or <kbd>→</kbd> if you know it</span><span class="k-touch">Tap ✕ if you're still learning it, ✓ if you know it</span></div></div>
   </div></div>
-  <div class="nav"><button class="btn" id="fcback" ${fc.i?'':'disabled'}>Back</button><span class="spacer"></span><span id="rate" hidden style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn again" id="again">Still learning</button><button class="btn got" id="got">Got it</button></span></div>`;
+  <div class="fc-ctrl"><button class="fc-round" id="fcback" type="button" ${fc.i?'':'disabled'} aria-label="Undo last card">${I('<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>')}</button><span class="spacer"></span>
+   <button class="fc-big no" id="again" type="button" aria-label="Still learning">${I('<path d="M6 6l12 12M18 6L6 18"/>')}</button><button class="fc-big yes" id="got" type="button" aria-label="Know it">${I('<path d="M5 12.5l4.5 4.5L19 7"/>')}</button>
+   <span class="spacer"></span><button class="fc-round" id="fcshuf" type="button" aria-label="Shuffle the cards left">${I('<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>')}</button></div>`;
   wireSrc(); $('#restart').onclick=()=>startFC(null,true);
-  const show=on=>{$('#flash').classList.toggle('on',on);$('.fc-f').setAttribute('aria-hidden',on);$('.fc-b').setAttribute('aria-hidden',!on);$('#flash').setAttribute('aria-label',on?'Flip card back to the question':'Flip card to see the answer');if(on)$('#rate').hidden=false};
+  const show=on=>{$('#flash').classList.toggle('on',on);$('.fc-f').setAttribute('aria-hidden',on);$('.fc-b').setAttribute('aria-hidden',!on);$('#flash').setAttribute('aria-label',on?'Flip card back to the question':'Flip card to see the answer')};
   const flip=()=>{fc.flipped=!fc.flipped;show(fc.flipped);saveFC()};
   if(replay&&fc.flipped)show(true);
-  $('#flash').onclick=e=>{if(e.target.id==='fczoom'){e.stopPropagation();$('#zimg').src=IMG[c.f.img];$('#zoom').hidden=false;return}flip()};
-  $('#flash').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}};
-  const next=()=>{fc.i++;renderFC();window.scrollTo({top:0})};
-  $('#fcback').onclick=()=>{fc.i--;renderFC();window.scrollTo({top:0})};
-  $('#got').onclick=()=>{fc.got++;if(fc.src==='missed'){missed.delete(c.key);saveMissed()}next()};
-  $('#again').onclick=()=>{const pos=Math.min(fc.deck.length,fc.i+4);fc.deck.splice(pos,0,c);next()};
+  $('#flash').onclick=e=>{if(e.target.closest('#fchint')){e.stopPropagation();$('#fchinttext').hidden=false;$('#fchint').disabled=true;return}
+    if(e.target.id==='fczoom'){e.stopPropagation();$('#zimg').src=IMG[c.f.img];$('#zoom').hidden=false;return}flip()};
+  $('#flash').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='flash'){e.preventDefault();flip()}};
+  const next=()=>{fc.i++;renderFC();};
+  $('#fcback').onclick=()=>{const h=fc.hist.pop();fc.i--;
+    if(h&&h.r==='l'){fc.learn--;fc.deck.splice(h.pos,1)}
+    else if(h&&h.r==='g'){fc.got--;if(fc.src==='missed'){missed.add(c0().key);saveMissed()}}
+    renderFC()};
+  const c0=()=>fc.deck[fc.i];
+  $('#got').onclick=()=>{fc.got++;fc.hist.push({r:'g'});if(fc.src==='missed'){missed.delete(c.key);saveMissed()}next()};
+  $('#again').onclick=()=>{const pos=Math.min(fc.deck.length,fc.i+4);fc.deck.splice(pos,0,c);fc.learn++;fc.hist.push({r:'l',pos});next()};
+  $('#fcshuf').onclick=()=>{fc.deck=[...fc.deck.slice(0,fc.i),...shuffle(fc.deck.slice(fc.i))];fc.flipped=false;renderFC()};
 }
+// flashcard keys: Space flips, ← still learning, → know it
+document.addEventListener('keydown',e=>{
+  if(st.mode!=='fc'||!$('#flash')||!$('#zoom').hidden||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable],.cor'))return;
+  if(e.key===' '){if(e.target.closest('button,a'))return;e.preventDefault();$('#flash').click()}
+  else if(e.key==='ArrowLeft'){e.preventDefault();$('#again').click()}
+  else if(e.key==='ArrowRight'){e.preventDefault();$('#got').click()}
+});
 
 /* ---------- controls ---------- */
 function sync(){

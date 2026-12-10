@@ -253,6 +253,18 @@ body{background:var(--d-page);background-attachment:fixed;font-family:var(--d-fo
 .count{animation-delay:.16s}
 .shell section{animation-delay:.24s}.shell section:nth-of-type(2){animation-delay:.3s}.shell section:nth-of-type(3){animation-delay:.36s}
 @media (prefers-reduced-motion: reduce){.resume,.list a,.pill{transition:none}.resume:hover,.list a:hover,.pill:hover{transform:none}}
+.jump-h{font:700 1.4rem var(--x-display);color:var(--x-ink);margin:0 2px 12px}
+.card.jump{display:flex;align-items:center;justify-content:space-between;gap:20px;text-decoration:none;color:var(--x-ink);margin-bottom:22px;padding:26px 28px;overflow:hidden;transition:transform .25s var(--x-ease),box-shadow .25s var(--x-ease)}
+.card.jump:hover{transform:translateY(-3px);box-shadow:var(--x-shadow-lift)}
+.card.jump:focus-visible{outline:3px solid var(--x-accent);outline-offset:3px}
+.jump .jt{display:flex;flex-direction:column;align-items:flex-start;gap:10px;flex:1;min-width:0}
+.jump .jt b{font:700 1.3rem var(--x-display)}.jump .jm,.jump .jn{color:var(--x-muted);font-weight:500}
+.jbar{width:min(100%,520px);height:12px;border-radius:99px;background:var(--x-stage-2);display:flex;overflow:hidden;margin-top:6px}
+.jbar i{display:block;height:100%}.jbar .g{background:var(--x-green)}.jbar .r{background:var(--x-coral)}
+.jump .jgo{margin-top:6px;pointer-events:none}
+.jart{width:200px;flex:none}
+@media (max-width:560px){.jart{display:none}.card.jump{padding:22px}}
+@media (prefers-reduced-motion:reduce){.card.jump{transition:none}}
 </style>
 </head>
 <body>
@@ -290,6 +302,8 @@ body{background:var(--d-page);background-attachment:fixed;font-family:var(--d-fo
   <a class="scrollcue" href="#dash" aria-label="Scroll to your exams"><span></span></a>
 </header>
 <main class="shell" id="dash">
+  <h2 class="jump-h" id="jump-h" hidden>Jump back in</h2>
+  <a class="card jump" id="jump" hidden></a>
   <div class="grid">
     <div class="col">
       <section class="card" id="current" aria-label="Current exam"></section>
@@ -343,7 +357,7 @@ body{background:var(--d-page);background-attachment:fixed;font-family:var(--d-fo
     4:'<path d="M3 3V8A4 4 0 0 0 11 8V3M7 3L7 21"/><path d="M21 14V3A5 5 0 0 0 16 8V12A2 2 0 0 0 18 14Z"/><path d="M21 14L21 21"/>'};
   const tile=e=>`<span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICON[e.n]}</svg></span>`;
   const GO='<svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-  const MODE={mcq:"Multiple choice",fb:"Fill in the blank",id:"Identification",fc:"Flashcards"};
+  const MODE={mcq:"Multiple choice",mt:"Matching",fb:"Fill in the blank",id:"Identification",fc:"Flashcards"};
   const plural=(n,w)=>n+" "+w+(n===1?"":"s");
   const lecName=(e,l)=>{const L=e.lectures.find(x=>x.n===l);return L?(L.short||e.short+" "+l+": "+L.name):"All lectures"};
   const items=L=>{const p=[];const qb=L.q+L.b;if(qb)p.push(plural(qb,"question")+(L.b?" and fill-ins":""));if(L.f)p.push(plural(L.f,"lab image"));if(L.m)p.push(plural(L.m,"muscle card"));return p.join(", ")};
@@ -387,6 +401,14 @@ body{background:var(--d-page);background-attachment:fixed;font-family:var(--d-fo
        r.innerHTML=`<span class="k">${done?"You finished this set":"Continue where you left off"}</span><span class="t">Exam ${e.n} · ${esc(lecName(e,s.lec))}</span><span class="m">${MODE[s.mode]} · ${done?"all "+p.n+" "+p.unit+"s done":p.unit+" "+(p.i+1)+" of "+p.n}${sc}</span><span class="row"><span class="tr" role="progressbar" aria-label="Progress through this set" aria-valuemin="0" aria-valuemax="${p.n}" aria-valuenow="${p.i}"><i style="--p:${p.n?p.i/p.n:0}"></i></span><span class="go">${done?"Results":"Continue"}${ARW}</span></span>`;}
      else{const e=cur.e,L=ready(e)[0];r.href=href(e,L.n);
        r.innerHTML=`<span class="k">Start here</span><span class="t">Exam ${e.n} · ${esc(lecName(e,L.n))}</span><span class="m">${esc(items(L))}</span><span class="row"><span class="note">Answers you miss turn into flashcards.</span><span class="go">Start${ARW}</span></span>`;}}
+    // jump back in: the last set, with how far through it you are
+    {const j=$("jump"),h=$("jump-h");j.hidden=h.hidden=!recent;
+     if(recent){const {e,s}=recent,p=s.pos,done=Math.min(p.i,p.n),pct=p.n?done/p.n*100:0,good=p.unit==="card"?(p.got||0):(p.right||0),gp=p.n?Math.min(good,done)/p.n*100:0;
+       j.href=href(e,s.lec);
+       j.innerHTML=`<div class="jt"><b>Exam ${e.n} · ${esc(lecName(e,s.lec))}</b><span class="jm">${MODE[s.mode]}</span>
+         <div class="jbar" role="img" aria-label="${done} of ${p.n} done"><i class="g" style="width:${gp}%"></i><i class="r" style="width:${pct-gp}%"></i></div>
+         <span class="jn">${done}/${p.n} ${p.unit}s ${p.unit==="card"?"sorted":"done"}</span><span class="pill solid jgo">${p.i>=p.n?"Go again":"Continue"}</span></div>
+         <svg class="jart" viewBox="0 0 220 150" aria-hidden="true"><rect x="40" y="38" width="86" height="108" rx="12" transform="rotate(-16 83 92)" fill="var(--x-stage-3)"/><rect x="70" y="30" width="86" height="108" rx="12" transform="rotate(-8 113 84)" fill="var(--x-surface)" stroke="var(--x-coral)" stroke-width="5"/><path d="M96 66l30 30M126 66l-30 30" stroke="var(--x-coral)" stroke-width="8" stroke-linecap="round" transform="rotate(-8 111 81)"/><rect x="116" y="18" width="86" height="112" rx="12" fill="var(--x-surface)" stroke="var(--x-green)" stroke-width="5"/><path d="M137 72l15 15 31-33" fill="none" stroke="var(--x-green)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M136 108h46M136 118h30" stroke="var(--x-primary)" stroke-width="5" stroke-linecap="round"/></svg>`;}}
     {const a=$("hero-act"),m=cur.s.missed;
      a.innerHTML=(m?`<button class="pill ghost" type="button" id="hero-miss">Review ${m} missed</button>`:"")+`<a class="pill ghost" href="#current">All Exam ${cur.e.n} lectures</a>`;
      if(m)$("hero-miss").onclick=()=>studyMissed(cur.e);}
