@@ -255,14 +255,14 @@ body{background:var(--d-page);background-attachment:fixed;font-family:var(--d-fo
 .hero h1 .ln{display:inline-block}
 .hero h1 .hname{position:relative;display:block;width:max-content;max-width:100%;color:var(--x-accent);padding-bottom:.22em}
 .hero h1 .ecg{position:absolute;left:0;right:0;bottom:-.04em;width:100%;height:.24em;overflow:visible}
-.hero h1 .ecg path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;opacity:.7;stroke-dasharray:1;stroke-dashoffset:0}
+.hero h1 .ecg path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;opacity:.7;stroke-dasharray:1400;stroke-dashoffset:0}
 /* Motion: headline rises line by line, the deck deals and fans in, the back cards breathe, the ECG beats once */
 .hero-copy > h1{animation:none}
 .hero h1 .ln,.hero h1 .hname{animation:hero-word .9s cubic-bezier(.16,1,.3,1) both}
 .hero h1 > :nth-child(2){animation-delay:.12s}.hero h1 > :nth-child(3){animation-delay:.24s}
 @keyframes hero-word{from{opacity:0;transform:translateY(.22em)}}
 .hero h1 .ecg path{animation:ecg-draw 1.1s .7s cubic-bezier(.4,0,.2,1) both}
-@keyframes ecg-draw{from{stroke-dashoffset:1}}
+@keyframes ecg-draw{from{stroke-dashoffset:1400}}
 .deck .s3{--fx:18px;--fy:-14px;--fr:6deg;--br:-.9deg;--by:2px}
 .deck .s2{--fx:-16px;--fy:12px;--fr:-4deg;--br:.8deg;--by:-2px}
 .deck .sheet{animation:deck-fan .7s .25s cubic-bezier(.16,1,.3,1) both,deck-breathe 7s 1.2s ease-in-out infinite}
@@ -467,7 +467,7 @@ body{background:var(--d-page);background-attachment:fixed;font-family:var(--d-fo
   const show=st=>{const el=$("sync-st");el.textContent=st==="saved"?"Synced":st==="offline"?"Offline, saving here":st==="signed-out"?"This browser only":"Checking";el.className="st"+(st==="saved"?" ok":st==="offline"?" off":"")};
   const who=p=>{
     {const f=p&&(p.name||"").trim().split(/\s+/)[0];
-     $("hero-h").innerHTML=f?`<span class="ln">Welcome</span> <span class="ln">back,</span> <span class="hname">${esc(f)}.<svg class="ecg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 7H40l3-2 3 2h4l2 2 3-9 3 10 2-3h4l3-2 3 2H100"/></svg></span>`:`<span class="ln">Welcome.</span>`;}
+     $("hero-h").innerHTML=f?`<span class="ln">Welcome</span> <span class="ln">back,</span> <span class="hname">${esc(f)}.<svg class="ecg" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7H40l3-2 3 2h4l2 2 3-9 3 10 2-3h4l3-2 3 2H100"/></svg></span>`:`<span class="ln">Welcome.</span>`;}
     $("acct-in").hidden=!p;$("acct-out").hidden=!!p;
     const top=$("acct");top.textContent="";top.href="/login";
     if(p){$("who-name").textContent=p.name||p.email.split("@")[0];$("who-email").textContent=p.email;face($("avatar"),p);
