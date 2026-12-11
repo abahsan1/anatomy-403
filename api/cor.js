@@ -3,7 +3,7 @@
 // and Jaden Shin, matched by his verified sign-in email.
 // The model runs through the Vercel AI Gateway: with the AI_GATEWAY_API_KEY env var if it is set in Vercel, otherwise the deployment's own OIDC token.
 // GET  /api/cor  -> { ok: true } if this sign-in may use Cor (the page shows the bubble only then)
-// Course knowledge: slide text, learning objectives and lecture transcripts sit in the private Neon table course_chunks
+// Course knowledge: slide text, learning objectives (with Dr. B's completed answers), his flashcards and focused study lists, and lecture transcripts sit in the private Neon table course_chunks
 // (loaded from the owner's files, never committed here). Each question pulls the closest passages, favouring what the lecturer stressed.
 // POST /api/cor  body { messages: [{ role: "user"|"assistant", content }], page: { title, question } }  ->  the reply as streamed plain text (errors as JSON { error })
 import { neon } from "@neondatabase/serverless";
@@ -41,7 +41,7 @@ async function course(query, exam) {
   return sql`SELECT lec, source, emph, body FROM course_chunks,
       to_tsquery('english', coalesce((SELECT string_agg(DISTINCT quote_literal(lexeme), ' | ') FROM unnest(to_tsvector('english', ${clip(query, 3000)}))), '')) q
     WHERE tsv @@ q
-    ORDER BY ts_rank(tsv, q) * (CASE WHEN emph THEN 1.6 ELSE 1 END) * (CASE WHEN source = 'lo' THEN 1.3 ELSE 1 END)
+    ORDER BY ts_rank(tsv, q) * (CASE WHEN emph THEN 1.6 ELSE 1 END) * (CASE WHEN source IN ('lo', 'focus', 'flashcards') THEN 1.3 ELSE 1 END)
       * (CASE WHEN exam = ${exam || 0} THEN 1.3 ELSE 1 END) DESC
     LIMIT 6`;
 }
@@ -64,7 +64,7 @@ export default async function handler(req, res) {
     const exam = +(/Exam\s*(\d)/i.exec(page.title || "") || [])[1] || 0;
     const hits = await course(msgs[msgs.length - 1].content + " " + clip(page.question, 1500), exam).catch(() => []);
     if (hits.length) system += "\n\nCourse material (closest passages):\n" + hits.map(h =>
-      `--- ${h.lec} (${h.source === "lo" ? "learning objectives" : h.source}${h.emph && h.source === "transcript" ? ", stressed in lecture" : ""})\n${h.body}`).join("\n");
+      `--- ${h.lec} (${{ lo: "learning objectives", flashcards: "Dr. B's flashcards", focus: "Dr. B's focused study list" }[h.source] || h.source}${h.emph && h.source === "transcript" ? ", stressed in lecture" : ""})\n${h.body}`).join("\n");
 
     const token = process.env.AI_GATEWAY_API_KEY || req.headers["x-vercel-oidc-token"] || process.env.VERCEL_OIDC_TOKEN;
     if (!token) return res.status(500).json({ error: "Cor can't reach the model from here (no gateway token)." });
