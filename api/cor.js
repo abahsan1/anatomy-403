@@ -3,7 +3,7 @@
 // and Jaden Shin, matched by his verified sign-in email.
 // The model runs through the Vercel AI Gateway: with the AI_GATEWAY_API_KEY env var if it is set in Vercel, otherwise the deployment's own OIDC token.
 // GET  /api/cor  -> { ok: true } if this sign-in may use Cor (the page shows the bubble only then)
-// Course knowledge: slide text, learning objectives (with Dr. B's completed answers), his flashcards and focused study lists, and lecture transcripts sit in the private Neon table course_chunks
+// Course knowledge: Dr. B's completed learning objectives and the slides first, then learning objectives and lecture transcripts sit in the private Neon table course_chunks
 // (loaded from the owner's files, never committed here). Each question pulls the closest passages, favouring what the lecturer stressed.
 // POST /api/cor  body { messages: [{ role: "user"|"assistant", content }], page: { title, question } }  ->  the reply as streamed plain text (errors as JSON { error })
 import { neon } from "@neondatabase/serverless";
@@ -17,7 +17,7 @@ const SYSTEM = `You are Cor, a small orange creature in a teal cap who carries a
 - Teach anatomy clearly and accurately: short answers first (two to five sentences), then offer more if useful. Use plain words, and name structures precisely.
 - When the student is on a practice question, help them reason toward the answer instead of only giving it, unless they ask for the answer outright.
 - If you are not sure of a fact, say so. Never invent sources, slide numbers or what the professor said.
-- Below the rules you may get passages from this course's own slides, learning objectives (LO) and lecture transcripts. Base your answer on them when they cover the question, and say what the lecturer stressed or what an LO asks for when it applies (for example "Dr. B made a point of this in the Testes lecture"). Name the lecture, never invent quotes, and if the passages do not cover the question, say it is not in the course material you have and answer from general anatomy.
+- Below the rules you may get passages from this course's material, listed most important first. Your main sources are Dr. B's completed learning objectives (his own written answers) and the lecture slides: base your answer on them, and when they cover the question, follow their wording and facts over anything else, including general anatomy. Use lecture transcripts only to add what the lecturer stressed (for example "Dr. B made a point of this in the Testes lecture"). Name the lecture, never invent quotes, and if the passages do not cover the question, say it is not in the course material you have and answer from general anatomy.
 - Be warm and a little playful, never long-winded. No emoji. Plain text only: no markdown headings, tables or bold.`;
 
 const FRIENDS = ["shinja@umich.edu"]; // verified sign-in emails, lower case
@@ -34,16 +34,24 @@ async function allowed(req) {
 
 const clip = (s, n) => String(s ?? "").slice(0, n);
 
-// Full-text search over the course passages: any word may match, ranked, with stressed transcript parts, LOs and the page's exam ranked up.
+// Full-text search over the course passages. Dr. B's completed LO answers and the slides lead, transcripts back them up;
+// his flashcards and focus lists are left out (they repeat the completed LOs and pulled answers in different directions).
+const COMPLETED = "%(Dr. B's completed answers)";
+const tier = h => h.source === "lo" && h.lec.endsWith("(Dr. B's completed answers)") ? 0 : h.source === "slide" ? 1 : h.source === "lo" ? 2 : 3;
 async function course(query, exam) {
   if (!process.env.DATABASE_URL || !query.trim()) return [];
   const sql = neon(process.env.DATABASE_URL);
-  return sql`SELECT lec, source, emph, body FROM course_chunks,
-      to_tsquery('english', coalesce((SELECT string_agg(DISTINCT quote_literal(lexeme), ' | ') FROM unnest(to_tsvector('english', ${clip(query, 3000)}))), '')) q
-    WHERE tsv @@ q
-    ORDER BY ts_rank(tsv, q) * (CASE WHEN emph THEN 1.6 ELSE 1 END) * (CASE WHEN source IN ('lo', 'focus', 'flashcards') THEN 1.3 ELSE 1 END)
-      * (CASE WHEN exam = ${exam || 0} THEN 1.3 ELSE 1 END) DESC
-    LIMIT 6`;
+  // on an exam page only that exam's material; each kind gets its own share so one can't crowd the others out: up to 3 completed-LO passages, 2 slide passages, 2 others
+  const rows = await sql`SELECT lec, source, emph, body FROM (
+      SELECT lec, source, emph, body, row_number() OVER (PARTITION BY t ORDER BY score DESC) n, t FROM (
+        SELECT lec, source, emph, body,
+          CASE WHEN source = 'lo' AND lec LIKE ${COMPLETED} THEN 0 WHEN source = 'slide' THEN 1 ELSE 2 END t,
+          ts_rank(tsv, q) * (CASE WHEN emph THEN 1.4 ELSE 1 END) * (CASE WHEN exam = ${exam || 0} THEN 2 ELSE 1 END) score
+        FROM course_chunks,
+          to_tsquery('english', coalesce((SELECT string_agg(DISTINCT quote_literal(lexeme), ' | ') FROM unnest(to_tsvector('english', ${clip(query, 3000)}))), '')) q
+        WHERE tsv @@ q AND source IN ('lo', 'slide', 'transcript') AND (${exam || 0} = 0 OR exam = ${exam || 0})) s) r
+    WHERE n <= (CASE t WHEN 0 THEN 3 ELSE 2 END)`;
+  return rows.sort((a, b) => tier(a) - tier(b));
 }
 
 export default async function handler(req, res) {
@@ -64,7 +72,7 @@ export default async function handler(req, res) {
     const exam = +(/Exam\s*(\d)/i.exec(page.title || "") || [])[1] || 0;
     const hits = await course(msgs[msgs.length - 1].content + " " + clip(page.question, 1500), exam).catch(() => []);
     if (hits.length) system += "\n\nCourse material (closest passages):\n" + hits.map(h =>
-      `--- ${h.lec} (${{ lo: "learning objectives", flashcards: "Dr. B's flashcards", focus: "Dr. B's focused study list" }[h.source] || h.source}${h.emph && h.source === "transcript" ? ", stressed in lecture" : ""})\n${h.body}`).join("\n");
+      `--- ${h.lec} (${["Dr. B's completed learning objectives", "lecture slides", "learning objectives", "lecture transcript"][tier(h)]}${h.emph && h.source === "transcript" ? ", stressed in lecture" : ""})\n${h.body}`).join("\n");
 
     const token = process.env.AI_GATEWAY_API_KEY || req.headers["x-vercel-oidc-token"] || process.env.VERCEL_OIDC_TOKEN;
     if (!token) return res.status(500).json({ error: "Cor can't reach the model from here (no gateway token)." });
