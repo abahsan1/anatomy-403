@@ -1,4 +1,4 @@
-// Lab identification figures (Exams 3 and 4), for the site owner (and the emails in FRIENDS).
+// Lab identification figures (Exams 3 and 4), for the site owner and Jaden only (by account id).
 // The images are BlueLink lab slides used with the authors' permission for the owner's own study, so they are
 // not in the repo or the public page: they live in Neon (table lab_figs) and only the owner's GitHub sign-in
 // (abahsan1) can read them. The browser sends its Supabase sign-in token; this checks it with Supabase Auth.
@@ -10,7 +10,7 @@ const sql = neon(process.env.DATABASE_URL);
 const SUPABASE_URL = "https://ksfbvtkbcnqiqvsazesd.supabase.co";
 const SUPABASE_KEY = "sb_publishable_bWHSSPtt2UrFc4g5YQDwlA_CQF9Qw-d"; // publishable key, not a secret
 const OWNER = "a1be1e0f-896a-49c9-b997-a06979110fae"; // the GitHub account abahsan1
-const FRIENDS = ["shinja@umich.edu"]; // also allowed, by verified sign-in email (lower case)
+const JADEN = "2d2196b8-a62d-4586-b96c-9768467297ea"; // Jaden Shin (shinja@umich.edu, Google sign-in)
 const ID = /^[a-z]{2,6}_p\d{1,3}$/;
 
 async function isOwner(req) {
@@ -20,7 +20,7 @@ async function isOwner(req) {
   if (!r.ok) return false;
   const u = await r.json();
   if (!u) return false;
-  return u.id === OWNER || (!!u.email_confirmed_at && FRIENDS.includes(String(u.email || "").toLowerCase()));
+  return u.id === OWNER || u.id === JADEN; // these two accounts only, by account id
 }
 
 export default async function handler(req, res) {
