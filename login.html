@@ -119,8 +119,20 @@ h1{margin:20px 0 6px;font-size:1.9rem;font-weight:700;letter-spacing:-0.025em;li
     const av=$("avatar");av.textContent="";
     if(p.avatar){const im=new Image();im.alt="";im.referrerPolicy="no-referrer";im.src=p.avatar;im.onerror=()=>{av.textContent=(p.name||p.email||"?")[0].toUpperCase()};av.appendChild(im)}
     else av.textContent=(p.name||p.email||"?")[0].toUpperCase();
-    if(params.get("next")&&!err){say("Taking you back…");setTimeout(()=>location.replace(next),900)}
+    gate();
   };
+  // the site is private for now (middleware.js): trade the sign-in for the site pass, or say it's closed
+  let gating=false;
+  async function gate(){
+    if(gating)return;gating=true;$("continue").hidden=true;
+    try{const sb=await S.client();const {data}=await sb.auth.getSession();const t=data.session&&data.session.access_token;
+      const r=await fetch("/api/gate",{method:"POST",headers:t?{authorization:"Bearer "+t}:{},cache:"no-store"});
+      if(r.ok){$("continue").hidden=false;if(!err){say("Taking you in…");setTimeout(()=>location.replace(next),600)}}
+      else if(r.status===403)say("This site is private for now. This account doesn't have access.","bad");
+      else say("Couldn't check your access. Reload to try again.","bad");
+    }catch(e){say("Couldn't check your access. Reload to try again.","bad")}
+    finally{gating=false}
+  }
   show(S.user());
   addEventListener("a403-auth",e=>show(e.detail));
 
@@ -149,7 +161,7 @@ h1{margin:20px 0 6px;font-size:1.9rem;font-weight:700;letter-spacing:-0.025em;li
     finally{$("send").disabled=false}
   };
 
-  $("signout").onclick=async()=>{$("signout").disabled=true;await S.signOut();$("signout").disabled=false;say("Signed out. Progress on this browser was cleared; it's safe in your account.","ok")};
+  $("signout").onclick=async()=>{$("signout").disabled=true;await fetch("/api/gate",{method:"DELETE"}).catch(()=>{});await S.signOut();$("signout").disabled=false;say("Signed out. Progress on this browser was cleared; it's safe in your account.","ok")};
 })();
 </script>
 </body>
