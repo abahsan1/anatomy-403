@@ -1,7 +1,6 @@
 // Cor, the owner's study buddy, as a small chat on every page (assets/cor-chat.js).
 // Only two people may use it, so nobody else spends the credits: the owner's GitHub sign-in (abahsan1, by account id)
-// and Jaden Shin, matched by the name on a Google or GitHub identity (that comes from the provider; users can't edit it here).
-// shortcut: the name match would also let in a different "Jaden Shin" account; pin Jaden's account id or email instead once known.
+// and Jaden Shin, matched by his verified sign-in email.
 // The model runs through the Vercel AI Gateway: with the AI_GATEWAY_API_KEY env var if it is set in Vercel, otherwise the deployment's own OIDC token.
 // GET  /api/cor  -> { ok: true } if this sign-in may use Cor (the page shows the bubble only then)
 // Course knowledge: slide text, learning objectives and lecture transcripts sit in the private Neon table course_chunks
@@ -21,7 +20,7 @@ const SYSTEM = `You are Cor, a small orange creature in a teal cap who carries a
 - Below the rules you may get passages from this course's own slides, learning objectives (LO) and lecture transcripts. Base your answer on them when they cover the question, and say what the lecturer stressed or what an LO asks for when it applies (for example "Dr. B made a point of this in the Testes lecture"). Name the lecture, never invent quotes, and if the passages do not cover the question, say it is not in the course material you have and answer from general anatomy.
 - Be warm and a little playful, never long-winded. No emoji. Plain text only: no markdown headings, tables or bold.`;
 
-const FRIENDS = ["jaden shin"]; // provider identity names, lower case
+const FRIENDS = ["shinja@umich.edu"]; // verified sign-in emails, lower case
 async function allowed(req) {
   const m = /^Bearer\s+(\S+)$/.exec(req.headers.authorization || "");
   if (!m) return false;
@@ -30,8 +29,7 @@ async function allowed(req) {
   const u = await r.json();
   if (!u) return false;
   if (u.id === OWNER) return true;
-  return (u.identities || []).some(i => (i.provider === "google" || i.provider === "github") &&
-    FRIENDS.includes(String(i.identity_data?.full_name || i.identity_data?.name || "").trim().toLowerCase()));
+  return !!u.email_confirmed_at && FRIENDS.includes(String(u.email || "").toLowerCase());
 }
 
 const clip = (s, n) => String(s ?? "").slice(0, n);
