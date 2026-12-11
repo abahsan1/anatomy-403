@@ -108,13 +108,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .flash .plate img{cursor:zoom-in}
 .fc3d{perspective:1600px;cursor:pointer;margin:14px 0;border-radius:var(--x-r-lg,20px)}
 .fc3d:focus-visible{outline:3px solid var(--x-accent);outline-offset:4px}
-.fc-inner{display:grid;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.7,.2,1)}
-.fc3d.on .fc-inner{transform:rotateY(180deg)}
-.fc-face{grid-area:1/1;margin:0!important;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.fc-b{transform:rotateY(180deg);justify-content:center}
+/* each face turns on its own (no preserve-3d): iOS Safari can flatten a 3D parent, and then both faces hide; faces also swap visibility at the half-turn */
+.fc-inner{display:grid;transition:transform .2s cubic-bezier(.3,.7,.2,1)}
+.fc-face{grid-area:1/1;margin:0!important;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .55s cubic-bezier(.3,.7,.2,1),visibility 0s .27s}
+.fc-f{transform:perspective(1600px) rotateY(0)}
+.fc-b{transform:perspective(1600px) rotateY(180deg);visibility:hidden;justify-content:center}
+.fc3d.on .fc-f{transform:perspective(1600px) rotateY(-180deg);visibility:hidden}
+.fc3d.on .fc-b{transform:perspective(1600px) rotateY(0);visibility:visible}
 .fc-b .ans{font-size:1.6rem}
-@media (hover:hover){.fc3d:hover .fc-inner{transform:translateY(-3px)}.fc3d.on:hover .fc-inner{transform:rotateY(180deg) translateY(-3px)}}
-@media (prefers-reduced-motion:reduce){.fc-inner{transition:none}}
+@media (hover:hover){.fc3d:hover .fc-inner{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.fc-inner,.fc-face{transition:none}}
 .fc-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 10px}
 .fc-count{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:1rem}
 .fc-count b{min-width:46px;height:34px;padding:0 12px;display:inline-grid;place-items:center;border-radius:999px;border:1.5px solid currentColor;font-size:1.05rem}
