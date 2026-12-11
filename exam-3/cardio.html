@@ -420,6 +420,10 @@ const qKey=q=>q.deep?'d:'+q.q+'|'+(Array.isArray(q.c)?q.c[0]:q.c):'q:'+q.q, fKey
 let missed=new Set();
 try{missed=new Set(JSON.parse(localStorage.getItem('cardio-v2-missed')||'[]'))}catch(e){}
 const saveMissed=()=>{try{localStorage.setItem('cardio-v2-missed',JSON.stringify([...missed]))}catch(e){}};
+// flashcards marked ✕ (still learning) stay in this pile until marked ✓
+let learning=new Set();
+try{learning=new Set(JSON.parse(localStorage.getItem('cardio-v2-learning')||'[]'))}catch(e){}
+const saveLearning=()=>{try{localStorage.setItem('cardio-v2-learning',JSON.stringify([...learning]))}catch(e){}};
 const FLAG_SVG='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13M3 2.5h8.5l-2 3 2 3H3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 function flagCount(){const inLec=x=>!st.lec||x===st.lec;
   return ((st.mode==='mcq'||st.mode==='mt')?QUESTIONS.filter(q=>inLec(q.l)&&flags.has(qKey(q))&&KIND(q)):st.mode==='fb'?BL.filter(b=>inLec(b.l)&&flags.has(b.key)):FIGS.filter(f=>inLec(f.lec)&&flags.has(fKey(f)))).length}
@@ -741,13 +745,13 @@ const needsChoices=q=>/\bNOT\b|EXCEPT/.test(q.q);
 
 let fc={src:'missed',deck:[],i:0,got:0,learn:0,hist:[]};
 function buildDeck(src){
-  const inLec=l=>!st.lec||l===st.lec, cards=[];
+  const inLec=l=>!st.lec||l===st.lec, cards=[], mine=k=>(src==='missed'&&missed.has(k))||(src==='learning'&&learning.has(k));
   QUESTIONS.forEach(q=>{if(!inLec(q.l))return;const k=qKey(q);
-    if(src==='all'||(src==='missed'&&missed.has(k))||(src==='flagged'&&flags.has(k)))cards.push({type:'q',q,key:k})});
-  BL.forEach(b=>{if(!inLec(b.l))return;if(src==='all'||(src==='missed'&&missed.has(b.key))||(src==='flagged'&&flags.has(b.key)))cards.push({type:'b',b,key:b.key})});
+    if(src==='all'||mine(k)||(src==='flagged'&&flags.has(k)))cards.push({type:'q',q,key:k})});
+  BL.forEach(b=>{if(!inLec(b.l))return;if(src==='all'||mine(b.key)||(src==='flagged'&&flags.has(b.key)))cards.push({type:'b',b,key:b.key})});
   MUSCLES.forEach(m=>{if(!inLec(m.l))return;if(src==='all'||src==='muscles')cards.push({type:'m',m,key:m.key})});
   FIGS.forEach(f=>{if(!inLec(f.lec))return;f.answers.forEach(a=>{const k=lKey(f,a);
-    if(src==='all'||(src==='missed'&&missed.has(k))||(src==='flagged'&&flags.has(fKey(f))))cards.push({type:'l',f,a,key:k})})});
+    if(src==='all'||mine(k)||(src==='flagged'&&flags.has(fKey(f))))cards.push({type:'l',f,a,key:k})})});
   return cards;
 }
 function cardFromKey(k){
@@ -770,6 +774,7 @@ function srcChips(){
   const n=s=>buildDeck(s).length;
   return `<div class="src" role="group" aria-label="Deck">
    <button class="chip" data-src="missed" aria-pressed="${fc.src==='missed'}">Missed (${n('missed')})</button>
+   <button class="chip" data-src="learning" aria-pressed="${fc.src==='learning'}">Still learning (${n('learning')})</button>
    <button class="chip" data-src="flagged" aria-pressed="${fc.src==='flagged'}">Flagged (${n('flagged')})</button>
    ${MUSCLES.length?`<button class="chip" data-src="muscles" aria-pressed="${fc.src==='muscles'}">${CARD_LABEL} (${n('muscles')})</button>`:''}
    <button class="chip" data-src="all" aria-pressed="${fc.src==='all'}">Everything (${n('all')})</button></div>`;
@@ -781,12 +786,13 @@ function renderFC(replay){
   saveFC();
   if(!n){
     const msg=fc.src==='missed'?'Every question you miss, and every fill-in sentence you miss on its first check, lands here automatically.'
-      :fc.src==='flagged'?'Tap Flag on a question or sentence and it shows up here.':'Nothing in this lecture.';
+      :fc.src==='flagged'?'Tap Flag on a question or sentence and it shows up here.'
+      :fc.src==='learning'?'Cards you mark ✕ (still learning) collect here, and leave once you mark them ✓.':'Nothing in this lecture.';
     view.innerHTML=srcChips()+`<div class="card done" style="margin-top:14px"><h2>${fc.src==='missed'?'No misses yet':'Nothing here yet'}</h2><p>${msg}</p><div class="nav" style="justify-content:center"><button class="btn primary" id="goall">Study everything instead</button></div></div>`;
     wireSrc();$('#goall').onclick=()=>startFC('all');return;
   }
   if(fc.i>=n){
-    view.innerHTML=srcChips()+`<div class="card done" style="margin-top:14px"><h2>Deck done</h2><p>${fc.got} known, ${fc.learn} still learning${fc.src==='missed'?' and removed from your misses':''}.</p><div class="nav" style="justify-content:center"><button class="btn primary" id="again">Go again</button></div></div>`;
+    view.innerHTML=srcChips()+`<div class="card done" style="margin-top:14px"><h2>Deck done</h2><p>${fc.got} known, ${fc.learn} still learning${fc.src==='missed'?' and removed from your misses':fc.src==='learning'?' (known cards left this pile)':''}.</p><div class="nav" style="justify-content:center"><button class="btn primary" id="again">Go again</button></div></div>`;
     wireSrc();$('#again').onclick=()=>startFC(null,true);return;
   }
   const c=fc.deck[fc.i];
@@ -829,10 +835,11 @@ function renderFC(replay){
   $('#fcback').onclick=()=>{const h=fc.hist.pop();fc.i--;
     if(h&&h.r==='l'){fc.learn--;fc.deck.splice(h.pos,1)}
     else if(h&&h.r==='g'){fc.got--;if(fc.src==='missed'){missed.add(c0().key);saveMissed()}}
+    if(h&&'was' in h){h.was?learning.add(c0().key):learning.delete(c0().key);saveLearning()}
     renderFC()};
   const c0=()=>fc.deck[fc.i];
-  $('#got').onclick=()=>{fc.got++;fc.hist.push({r:'g'});if(fc.src==='missed'){missed.delete(c.key);saveMissed()}next()};
-  $('#again').onclick=()=>{const pos=Math.min(fc.deck.length,fc.i+4);fc.deck.splice(pos,0,c);fc.learn++;fc.hist.push({r:'l',pos});next()};
+  $('#got').onclick=()=>{fc.got++;fc.hist.push({r:'g',was:learning.has(c.key)});if(fc.src==='missed'){missed.delete(c.key);saveMissed()}learning.delete(c.key);saveLearning();next()};
+  $('#again').onclick=()=>{const pos=Math.min(fc.deck.length,fc.i+4);fc.deck.splice(pos,0,c);fc.learn++;fc.hist.push({r:'l',pos,was:learning.has(c.key)});learning.add(c.key);saveLearning();next()};
   $('#fcshuf').onclick=()=>{fc.deck=[...fc.deck.slice(0,fc.i),...shuffle(fc.deck.slice(fc.i))];fc.flipped=false;renderFC()};
 }
 // flashcard keys: Space flips, ← still learning, → know it
