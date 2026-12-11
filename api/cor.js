@@ -21,6 +21,7 @@ const SYSTEM = `You are Cor, a small orange creature in a teal cap who carries a
 - Be warm and a little playful, never long-winded. No emoji. Plain text only: no markdown headings, tables or bold.`;
 
 const JADEN = "2d2196b8-a62d-4586-b96c-9768467297ea"; // Jaden Shin (shinja@umich.edu, Google sign-in)
+const MERMICH = "4e71d03f-ab57-4a7e-ab9d-3dd72fe7a6d6"; // mermich@umich.edu, Google sign-in (Cor yes, Identification no)
 async function allowed(req) {
   const m = /^Bearer\s+(\S+)$/.exec(req.headers.authorization || "");
   if (!m) return false;
@@ -29,7 +30,7 @@ async function allowed(req) {
   const u = await r.json();
   if (!u) return false;
   if (u.id === OWNER) return true;
-  return u.id === JADEN;
+  return u.id === JADEN || u.id === MERMICH;
 }
 
 const clip = (s, n) => String(s ?? "").slice(0, n);

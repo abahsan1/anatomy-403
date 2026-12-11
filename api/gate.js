@@ -2,7 +2,7 @@
 // account, sets an HttpOnly cookie signed with a key only the server knows, good for 30 days. DELETE clears it.
 const SUPABASE_URL = "https://ksfbvtkbcnqiqvsazesd.supabase.co";
 const SUPABASE_KEY = "sb_publishable_bWHSSPtt2UrFc4g5YQDwlA_CQF9Qw-d"; // publishable key, not a secret
-const ALLOWED = ["a1be1e0f-896a-49c9-b997-a06979110fae", "2d2196b8-a62d-4586-b96c-9768467297ea"]; // owner (GitHub), Jaden (Google); same list in middleware.js
+const ALLOWED = ["a1be1e0f-896a-49c9-b997-a06979110fae", "2d2196b8-a62d-4586-b96c-9768467297ea", "4e71d03f-ab57-4a7e-ab9d-3dd72fe7a6d6"]; // owner (GitHub), Jaden (Google), mermich@umich.edu (Google; no Identification); same list in middleware.js
 const DAYS = 30;
 const enc = new TextEncoder();
 

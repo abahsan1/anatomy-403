@@ -6,7 +6,7 @@ export const config = {
   matcher: ["/((?!login|privacy|api/|_vercel|assets/(?:sync\\.js|theme-toggle\\.js|theme\\.css|favicon\\.svg)).*)"],
 };
 
-const ALLOWED = ["a1be1e0f-896a-49c9-b997-a06979110fae", "2d2196b8-a62d-4586-b96c-9768467297ea"]; // owner (GitHub), Jaden (Google); same list in api/gate.js
+const ALLOWED = ["a1be1e0f-896a-49c9-b997-a06979110fae", "2d2196b8-a62d-4586-b96c-9768467297ea", "4e71d03f-ab57-4a7e-ab9d-3dd72fe7a6d6"]; // owner (GitHub), Jaden (Google), mermich@umich.edu (Google; no Identification); same list in api/gate.js
 const enc = new TextEncoder();
 let keyP;
 const key = () => keyP ??= crypto.subtle.digest("SHA-256", enc.encode("a403-gate:" + (process.env.DATABASE_URL || "")))
