@@ -71,7 +71,7 @@ a{color:inherit}
 .stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin:18px 0 4px}
 .stat b{display:block;font-family:var(--x-display);font-size:1.6rem;font-weight:600;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;line-height:1.1}
 .stat span{font-size:.85rem;font-weight:600;color:var(--x-muted)}
-.stat.missed b{color:var(--x-red)} .stat.flagged b{color:var(--x-yellow)}
+.stat.missed b{color:var(--x-red)} .stat.flagged b{color:var(--x-pale-red)}
 
 /* lecture lists */
 .list{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -127,8 +127,8 @@ a{color:inherit}
 .msk,.neuro,.cardio,.gi{--c:var(--x-primary);--c-ink:var(--x-accent)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--good-ink:#18552A}
 
- :root:not([data-theme="light"]) .acct-card .st.ok{color:#18552A} :root:not([data-theme="light"]) .acct-card .st.off{color:#8A2529} :root:not([data-theme="light"]) .stat.flagged b{color:var(--x-yellow)}}
-:root[data-theme="dark"] .acct-card .st.ok{color:#18552A} :root[data-theme="dark"] .acct-card .st.off{color:#8A2529} :root[data-theme="dark"] .stat.flagged b{color:var(--x-yellow)}
+ :root:not([data-theme="light"]) .acct-card .st.ok{color:#18552A} :root:not([data-theme="light"]) .acct-card .st.off{color:#8A2529} :root:not([data-theme="light"]) .stat.flagged b{color:var(--x-pale-red)}}
+:root[data-theme="dark"] .acct-card .st.ok{color:#18552A} :root[data-theme="dark"] .acct-card .st.off{color:#8A2529} :root[data-theme="dark"] .stat.flagged b{color:var(--x-pale-red)}
 [hidden]{display:none!important}
 /* ===== dark landing design (branch: dark-redesign) ===== */
 :root{--d-bg:transparent;--d-card:var(--x-surface);--d-card-2:var(--x-surface-2);--d-line:var(--x-line);--d-ink:var(--x-ink);--d-muted:var(--x-muted);
@@ -141,7 +141,7 @@ body{background:var(--d-page);background-attachment:fixed;font-family:var(--d-fo
   color-scheme:light;max-width:1240px;margin:0 auto clamp(10px,3vw,40px);background:var(--d-bg);color:var(--d-ink);
   border-radius:0 0 clamp(20px,2.6vw,30px) clamp(20px,2.6vw,30px);overflow:clip;box-shadow:0 30px 80px -30px rgba(60,45,20,.25);font-family:var(--d-font)}
 .frame .msk,.frame .neuro,.frame .cardio,.frame .gi{--c:var(--x-primary);--c-ink:var(--x-accent)}
-.frame .stat.flagged b{color:var(--x-yellow)}
+.frame .stat.flagged b{color:var(--x-pale-red)}
 .frame .acct-card .st.ok{color:var(--x-good-ink)}.frame .acct-card .st.off{color:var(--x-bad-ink)}
 
 /* nav */
@@ -302,7 +302,7 @@ html:not(.intro):not(.intro-fly) #intro{display:none}
 .jump .jt{display:flex;flex-direction:column;align-items:flex-start;gap:10px;flex:1;min-width:0}
 .jump .jt b{font:700 1.3rem var(--x-display)}.jump .jm,.jump .jn{color:var(--x-muted);font-weight:500}
 .jbar{width:min(100%,520px);height:12px;border-radius:99px;background:var(--x-stage-2);display:flex;overflow:hidden;margin-top:6px}
-.jbar i{display:block;height:100%}.jbar .g{background:var(--x-green)}.jbar .r{background:var(--x-coral)}
+.jbar i{display:block;height:100%}.jbar .g{background:var(--x-green)}.jbar .r{background:var(--x-pale-red)}
 .jump .jgo{margin-top:6px;pointer-events:none}
 .jart{width:200px;flex:none}
 @media (max-width:560px){.jart{display:none}.card.jump{padding:22px}}
