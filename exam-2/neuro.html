@@ -2078,7 +2078,8 @@ function wireIdChips(){view.querySelectorAll('[data-idset]').forEach(b=>b.onclic
 function startID(fresh){
   if(!fresh){const s=getSess('id');
     if(s&&s.list){const list=s.list.map(k=>FBY.get(k)).filter(Boolean);
-      if(list.length){fig={list,i:Math.min(s.i,list.length),stats:s.stats||{},inputs:s.inputs||{},ovr:s.ovr||{},checked:s.checked,revealed:s.revealed,hint:s.hint||0};renderID(true);return}}}
+      // a saved flagged set is stale once one of its figures is unflagged
+      if(list.length&&!(st.flagOnly&&list.some(f=>!flags.has(fKey(f))))){fig={list,i:Math.min(s.i,list.length),stats:s.stats||{},inputs:s.inputs||{},ovr:s.ovr||{},checked:s.checked,revealed:s.revealed,hint:s.hint||0};renderID(true);return}}}
   const src=FIGS.filter(f=>(!st.lec||f.lec===st.lec)&&(!st.flagOnly||flags.has(fKey(f))));
   if(!src.length&&st.flagOnly){emptyFlagged('figures');view.insertAdjacentHTML('afterbegin',idChips());wireIdChips();return}
   fig={list:shuffle(src),i:0,stats:{},inputs:{}};
