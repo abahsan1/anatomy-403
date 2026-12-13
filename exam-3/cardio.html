@@ -225,7 +225,7 @@ let owner=false, notes=null, loading=null, lastFlag=null;
 const css=document.createElement("style");
 css.textContent=`
 .qnote-btn{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--x-line);background:transparent;color:var(--x-stage-muted);font:700 .8rem var(--x-font);padding:7px 14px;border-radius:var(--x-r-btn);cursor:pointer}
-.qnote-btn[aria-expanded=true],.qnote-btn.has{border-color:var(--x-primary-edge);color:var(--x-ink);background:var(--x-primary)}
+.qnote-btn[aria-expanded=true],.qnote-btn.has{border-color:var(--x-primary-edge);color:var(--x-on-primary);background:var(--x-primary)}
 .qnote-btn:focus-visible,.qnote textarea:focus-visible,.qnote button:focus-visible{outline:2px solid var(--x-pink);outline-offset:2px}
 .cardhead .qnote-acts{flex:none;display:flex;gap:8px;align-items:center}
 .qnote{margin:12px 0 4px;padding:14px;border:1px solid var(--x-primary-edge);border-radius:var(--x-r-md);background:var(--x-surface-2);display:grid;gap:10px}
@@ -239,7 +239,7 @@ css.textContent=`
 .qnote .msg{margin:0;font-size:.85rem;color:var(--x-stage-muted)}
 .qnote .msg.err{color:var(--x-bad-ink)}
 .qnote .sm{min-height:36px;padding:0 14px;border-radius:var(--x-r-btn);border:1px solid var(--x-line);background:var(--x-surface);color:var(--x-ink);font:700 .85rem var(--x-font);cursor:pointer}
-.qnote .sm.primary{background:var(--x-primary);border-color:var(--x-primary-edge)}
+.qnote .sm.primary{background:var(--x-primary);border-color:var(--x-primary-edge);color:var(--x-on-primary)}
 .qnote .sm:disabled{opacity:.5;cursor:default}
 .qnote a{color:var(--x-pink);font-weight:700;font-size:.85rem;margin-left:auto}`;
 document.head.appendChild(css);
