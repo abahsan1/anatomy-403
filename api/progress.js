@@ -3,6 +3,8 @@
 // progress by the account's id, so nobody can read or write someone else's progress.
 // GET  /api/progress  -> { data: { storageKey: value }, at }
 // PUT  /api/progress  body { data: { storageKey: value }, at }  merges the keys in.
+// GET  /api/progress?counts=1  -> { total, correct, byExam: { "exam-4": { n, r } }, since }  answers attempted
+// POST /api/progress  body { add: [{ exam: "exam-4", n, r }] }  adds first-try answers (n tried, r right)
 import { neon } from "@neondatabase/serverless";
 
 const sql = neon(process.env.DATABASE_URL);
@@ -18,7 +20,16 @@ const init = () => (ready ??= sql`
     data jsonb NOT NULL DEFAULT '{}'::jsonb,
     at bigint NOT NULL DEFAULT 0,
     updated_at timestamptz NOT NULL DEFAULT now()
-  )`);
+  )`.then(() => sql`
+  CREATE TABLE IF NOT EXISTS answer_counts (
+    code text PRIMARY KEY,
+    total bigint NOT NULL DEFAULT 0,
+    correct bigint NOT NULL DEFAULT 0,
+    by_exam jsonb NOT NULL DEFAULT '{}'::jsonb,
+    since timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now()
+  )`));
+const EXAM = /^exam-[1-9]$/;
 
 // who is asking: the account id from a valid Supabase token, or null
 async function account(req) {
@@ -37,6 +48,36 @@ export default async function handler(req, res) {
     if (!id) return res.status(401).json({ error: "Sign in to save progress." });
     const code = "user:" + id;
     await init();
+    if (req.method === "GET" && req.query.counts) {
+      const rows = await sql`SELECT total, correct, by_exam, since FROM answer_counts WHERE code = ${code}`;
+      const r = rows[0];
+      return res.status(200).json(r ? { total: Number(r.total), correct: Number(r.correct), byExam: r.by_exam, since: r.since } : { total: 0, correct: 0, byExam: {}, since: null });
+    }
+    if (req.method === "POST") {
+      const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+      const add = body.add;
+      if (!Array.isArray(add) || !add.length || add.length > 9) return res.status(400).json({ error: "Expected { add: [...] }." });
+      for (const a of add) {
+        const n = Number(a && a.n), r = Number(a && a.r);
+        if (!EXAM.test(String(a && a.exam)) || !Number.isInteger(n) || !Number.isInteger(r) || n < 1 || n > 2000 || r < 0 || r > n) {
+          return res.status(400).json({ error: "Unexpected count." });
+        }
+      }
+      // one atomic add per exam, so two devices answering at once never lose a count
+      for (const { exam, n, r } of add) {
+        await sql`
+          INSERT INTO answer_counts (code, total, correct, by_exam)
+          VALUES (${code}, ${n}, ${r}, jsonb_build_object(${exam}::text, jsonb_build_object('n', ${n}::bigint, 'r', ${r}::bigint)))
+          ON CONFLICT (code) DO UPDATE SET
+            total = answer_counts.total + EXCLUDED.total,
+            correct = answer_counts.correct + EXCLUDED.correct,
+            by_exam = answer_counts.by_exam || jsonb_build_object(${exam}::text, jsonb_build_object(
+              'n', COALESCE((answer_counts.by_exam -> ${exam}::text ->> 'n')::bigint, 0) + ${n}::bigint,
+              'r', COALESCE((answer_counts.by_exam -> ${exam}::text ->> 'r')::bigint, 0) + ${r}::bigint)),
+            updated_at = now()`;
+      }
+      return res.status(200).json({ ok: true });
+    }
     if (req.method === "GET") {
       const rows = await sql`SELECT data, at FROM progress WHERE code = ${code}`;
       return res.status(200).json(rows[0] ? { data: rows[0].data, at: Number(rows[0].at) } : { data: {}, at: 0 });
@@ -61,8 +102,8 @@ export default async function handler(req, res) {
         RETURNING at`;
       return res.status(200).json({ ok: true, at: Number(rows[0].at) });
     }
-    res.setHeader("Allow", "GET, PUT");
-    return res.status(405).json({ error: "Use GET or PUT." });
+    res.setHeader("Allow", "GET, PUT, POST");
+    return res.status(405).json({ error: "Use GET, PUT or POST." });
   } catch (e) {
     console.error("progress api", e);
     return res.status(500).json({ error: "The progress store isn't reachable right now." });

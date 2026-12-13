@@ -69,6 +69,7 @@ a{color:inherit}
 .exam-head b{display:block;font-size:1.2rem;font-weight:600;letter-spacing:-0.01em;line-height:1.25;overflow-wrap:anywhere}
 .when{flex:none;padding:6px 12px;border-radius:var(--x-r-pill);background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c-ink,var(--c));font-weight:600;font-size:.85rem;white-space:nowrap}
 .stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin:18px 0 4px}
+.tally[hidden]{display:none}
 .stat b{display:block;font-family:var(--x-display);font-size:1.6rem;font-weight:600;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;line-height:1.1}
 .stat span{font-size:.85rem;font-weight:600;color:var(--x-muted)}
 .stat.missed b{color:var(--x-red)} .stat.flagged b{color:var(--x-pale-red)}
@@ -363,6 +364,7 @@ html:not(.intro):not(.intro-fly) #intro{display:none}
         </div>
         <div id="acct-in" hidden>
           <div class="who"><span class="avatar" id="avatar"></span><div><b id="who-name"></b><span id="who-email"></span></div><button class="btn soft" id="signout" type="button">Sign out</button></div>
+          <div class="stats tally" id="tally" hidden></div>
         </div>
         <p class="msg" id="msg" role="status"></p>
       </section>
@@ -497,9 +499,20 @@ html:not(.intro):not(.intro-fly) #intro{display:none}
     if(p){$("who-name").textContent=p.name||p.email.split("@")[0];$("who-email").textContent=p.email;face($("avatar"),p);
       const av=document.createElement("span");av.className="avatar";face(av,p);top.append(av,(p.name||"").split(" ")[0]||"Account")}
     else top.textContent="Sign in";
+    if(p)tally();else $("tally").hidden=true;
   };
+  // questions attempted on this account (first tries on multiple choice, fill-ins and lab figures, on every device)
+  const NAMES={"exam-1":"MSK","exam-2":"Neuro","exam-3":"Cardio","exam-4":"GI & Repro"};
+  async function tally(){const c=A.counts&&await A.counts();const el=$("tally");if(!c){el.hidden=true;return}
+    const fmt=n=>Number(n).toLocaleString();
+    const per=Object.entries(c.byExam||{}).sort().map(([k,v])=>`${NAMES[k]||k} ${fmt(v.n)}`).join(", ");
+    const since=c.since?new Date(c.since).toLocaleDateString(undefined,{month:"short",day:"numeric"}):"";
+    el.innerHTML=`<div class="stat"><b>${fmt(c.total)}</b><span>questions answered${since?" since "+esc(since):""}</span></div>`+
+      (c.total?`<div class="stat"><b>${Math.round(c.correct/c.total*100)}%</b><span>right on the first try</span></div>`:"")+
+      (per?`<p class="sub" style="flex-basis:100%;margin:0">${esc(per)}</p>`:"");
+    el.hidden=false}
   if(!A){show("offline");$("acct-out").hidden=false;return}
-  show(A.status());addEventListener("a403-sync",e=>{show(e.detail);if(e.detail==="saved")render()});
+  show(A.status());addEventListener("a403-sync",e=>{show(e.detail);if(e.detail==="saved"){render();if(A.user())tally()}});
   // the sign-in answer may arrive before this script runs (cached library), so read it as well as listen
   if(A.ready&&A.ready())who(A.user());addEventListener("a403-auth",e=>who(e.detail));
   addEventListener("pageshow",e=>{if(e.persisted&&A.ready())who(A.user())});
