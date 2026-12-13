@@ -2157,18 +2157,18 @@ document.addEventListener('keydown',e=>{
 
 /* ---------- fill in the blank ---------- */
 let fbx={list:[],i:0};
-function saveFB(){putSess('fb',{list:fbx.list.map(b=>b.key),i:fbx.i,stats:fbx.stats,inputs:fbx.inputs||{},ovr:fbx.ovr||{},checked:!!fbx.checked,revealed:!!fbx.revealed})}
+function saveFB(){putSess('fb',{list:fbx.list.map(b=>b.key),i:fbx.i,stats:fbx.stats,inputs:fbx.inputs||{},ovr:fbx.ovr||{},checked:!!fbx.checked,revealed:!!fbx.revealed,hint:fbx.hint||0})}
 function startFB(fresh){
   if(!fresh){const s=getSess('fb');
     if(s&&s.list){const list=s.list.map(k=>BLBY.get(k)).filter(Boolean);
-      if(list.length){fbx={list,i:Math.min(s.i,list.length),stats:s.stats||{},inputs:s.inputs||{},ovr:s.ovr||{},checked:s.checked,revealed:s.revealed};renderFB(true);return}}}
+      if(list.length){fbx={list,i:Math.min(s.i,list.length),stats:s.stats||{},inputs:s.inputs||{},ovr:s.ovr||{},checked:s.checked,revealed:s.revealed,hint:s.hint||0};renderFB(true);return}}}
   const src=BL.filter(b=>(!st.lec||b.l===st.lec)&&(!st.flagOnly||flags.has(b.key)));
   if(!src.length&&st.flagOnly){emptyFlagged('sentences');return}
   fbx={list:shuffle(src),i:0,stats:{},inputs:{}};renderFB();
 }
 function renderFB(replay){
   const n=fbx.list.length;
-  if(!replay){fbx.inputs={};fbx.ovr={};fbx.checked=false;fbx.revealed=false}
+  if(!replay){fbx.inputs={};fbx.ovr={};fbx.checked=false;fbx.revealed=false;fbx.hint=0}
   saveFB();
   if(fbx.i>=n){
     let r=0,tt=0;Object.values(fbx.stats).forEach(s=>{r+=s.r;tt+=s.t});
@@ -2207,6 +2207,12 @@ function renderFB(replay){
   $('#rev').onclick=()=>{let any=false;b.answers.forEach(a=>{const fb=$('#ff'+a.n);if(!fb.textContent&&!$('#f'+a.n).classList.contains('ok')){fb.className='fb no';fb.textContent=a.a;any=true}});
     if(any&&!fbx.checked){missed.add(b.key);saveMissed()}
     if(!fbx.stats[fbx.i])fbx.stats[fbx.i]={r:0,t:b.answers.length};fbx.revealed=true;saveFB()};
+  // Hint: each press shows one more letter of every word in each blank, as its placeholder, e.g. "s_______ c___"
+  const showHint=()=>{if(!fbx.hint)return;let more=false;b.answers.forEach(a=>{const w=String(a.a).split(/\s*[\/;]\s*|\s+\(/)[0];
+      $('#f'+a.n).placeholder=w.replace(/[A-Za-z0-9]+/g,x=>{if(x.length>fbx.hint)more=true;return x.slice(0,fbx.hint)+'_'.repeat(Math.max(0,x.length-fbx.hint))})});
+    $('#hint').textContent=more?'Another letter':'Hint';$('#hint').disabled=!more};
+  $('#hint').onclick=()=>{fbx.hint=(fbx.hint||0)+1;saveFB();showHint();const e=ins.find(x=>!x.value);if(e)e.focus()};
+  showHint();
   $('#nxt').onclick=()=>{fbx.i++;renderFB();window.scrollTo({top:0})};
   $('#prev').onclick=()=>{fbx.i--;renderFB();window.scrollTo({top:0})};
   if(replay){if(fbx.checked)$('#chk').onclick();if(fbx.revealed)$('#rev').onclick()}
