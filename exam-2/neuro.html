@@ -156,6 +156,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .opt .lab{margin-left:auto;font:600 .72rem var(--f-mono);text-transform:uppercase;letter-spacing:.05em;padding-left:8px;flex:none;padding-top:3px}
 .opt.missedopt .lab{color:var(--good)} .opt.wrong .lab{color:var(--bad)}
 .styles{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+.styles.idsets{margin:0 0 12px}
 .ans-list{margin:0;padding-left:1.2em;font-family:var(--f-display);font-weight:600;font-size:1.05rem;color:var(--accent);display:flex;flex-direction:column;gap:4px}
 .linkbtn{border:0;background:none;padding:0;font:inherit;color:var(--accent);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .fb-s{font-size:1.08rem;line-height:2.3;margin:10px 0 0}
@@ -1920,7 +1921,8 @@ const saveLearning=()=>{try{localStorage.setItem('neuro2-learning',JSON.stringif
 const FLAG_SVG='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13M3 2.5h8.5l-2 3 2 3H3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
 function flagCount(){const inLec=x=>!st.lec||x===st.lec;
   return (st.mode==='mcq'?QUESTIONS.filter(q=>inLec(q.l)&&flags.has(qKey(q))):st.mode==='fb'?BL.filter(b=>inLec(b.l)&&flags.has(b.key)):FIGS.filter(f=>inLec(f.lec)&&flags.has(fKey(f)))).length}
-function updateFchip(){const c=$('#fchip');c.textContent='Flagged only ('+flagCount()+')';c.setAttribute('aria-pressed',!!st.flagOnly)}
+function updateFchip(){const c=$('#fchip');c.textContent='Flagged only ('+flagCount()+')';c.setAttribute('aria-pressed',!!st.flagOnly);
+  const ic=view.querySelector('[data-idset="flag"] span');if(ic&&st.mode==='id')ic.textContent='Flagged ('+flagCount()+')'}
 function flagBtn(key){const on=flags.has(key);return `<button class="flag" id="flag" aria-pressed="${on}" data-key="${esc(key)}">${FLAG_SVG}<span>${on?'Flagged':'Flag'}</span></button>`}
 function wireFlag(){const b=$('#flag');if(!b)return;b.onclick=()=>{const k=b.dataset.key;flags.has(k)?flags.delete(k):flags.add(k);saveFlags();
   const on=flags.has(k);b.setAttribute('aria-pressed',on);b.querySelector('span').textContent=on?'Flagged':'Flag';updateFchip()}}
@@ -2066,12 +2068,19 @@ function grade(input,ans,others){
 }
 let fig={list:[],i:0};
 function saveID(){putSess('id',{list:fig.list.map(f=>f.img),i:fig.i,stats:fig.stats,inputs:fig.inputs||{},ovr:fig.ovr||{},checked:!!fig.checked,revealed:!!fig.revealed,hint:fig.hint||0})}
+function idChips(){const inLec=l=>!st.lec||l===st.lec;
+  const all=FIGS.filter(f=>inLec(f.lec)).length, fl=FIGS.filter(f=>inLec(f.lec)&&flags.has(fKey(f))).length;
+  return `<div class="styles idsets" role="group" aria-label="Which figures">
+   <button class="chip" data-idset="all" aria-pressed="${!st.flagOnly}">All figures (${all})</button>
+   <button class="chip fchip" data-idset="flag" aria-pressed="${!!st.flagOnly}">${FLAG_SVG}<span>Flagged (${fl})</span></button></div>`;
+}
+function wireIdChips(){view.querySelectorAll('[data-idset]').forEach(b=>b.onclick=()=>{const on=b.dataset.idset==='flag';if(on!==!!st.flagOnly){st.flagOnly=on;sync()}})}
 function startID(fresh){
   if(!fresh){const s=getSess('id');
     if(s&&s.list){const list=s.list.map(k=>FBY.get(k)).filter(Boolean);
       if(list.length){fig={list,i:Math.min(s.i,list.length),stats:s.stats||{},inputs:s.inputs||{},ovr:s.ovr||{},checked:s.checked,revealed:s.revealed,hint:s.hint||0};renderID(true);return}}}
   const src=FIGS.filter(f=>(!st.lec||f.lec===st.lec)&&(!st.flagOnly||flags.has(fKey(f))));
-  if(!src.length&&st.flagOnly){emptyFlagged('figures');return}
+  if(!src.length&&st.flagOnly){emptyFlagged('figures');view.insertAdjacentHTML('afterbegin',idChips());wireIdChips();return}
   fig={list:shuffle(src),i:0,stats:{},inputs:{}};
   renderID();
 }
@@ -2082,13 +2091,13 @@ function renderID(replay){
   if(fig.i>=n){
     let r=0,t=0;Object.values(fig.stats).forEach(s=>{r+=s.r;t+=s.t});
     const retry=fig.list.filter((x,i)=>!fig.stats[i]||fig.stats[i].r<fig.stats[i].t);
-    view.innerHTML=`<div class="meta"><span>All figures done</span><span class="score"><b>${r}</b> / ${t} labels</span></div><div class="progress"><i style="width:100%"></i></div>
+    view.innerHTML=idChips()+`<div class="meta"><span>All figures done</span><span class="score"><b>${r}</b> / ${t} labels</span></div><div class="progress"><i style="width:100%"></i></div>
     <div class="card done"><h2>${r} of ${t} labels correct</h2><p>Scores count your first check on each figure.${retry.length?' '+retry.length+' figure'+(retry.length>1?'s':'')+' had a miss or were skipped.':''}</p><div class="nav" style="justify-content:center">${retry.length?'<button class="btn primary" id="retry">Retry missed ('+retry.length+')</button>':''}<button class="btn${retry.length?'':' primary'}" id="again">Shuffle figures again</button>${!st.flagOnly&&flagCount()?'<button class="btn" id="revflag">Review flagged ('+flagCount()+')</button>':''}</div></div>`;
-    $('#again').onclick=()=>startID(true);
+    $('#again').onclick=()=>startID(true);wireIdChips();
     if($('#retry'))$('#retry').onclick=()=>{fig={list:shuffle(retry),i:0,stats:{},inputs:{},ovr:{}};renderID();window.scrollTo({top:0})};if($('#revflag'))$('#revflag').onclick=()=>{st.flagOnly=true;sync()};return;
   }
   const f=fig.list[fig.i];
-  view.innerHTML=`<div class="meta"><span>Figure ${fig.i+1} of ${n} · ${restartBtn}</span><span>${LECT[f.lec]}</span></div>
+  view.innerHTML=idChips()+`<div class="meta"><span>Figure ${fig.i+1} of ${n} · ${restartBtn}</span><span>${LECT[f.lec]}</span></div>
   <div class="progress"><i style="width:${fig.i/n*100}%"></i></div>
   <div class="card"><div class="cardhead"><span class="tag">${LECT[f.lec]} · lab image</span>${flagBtn(fKey(f))}</div>
   <div class="idgrid"><div class="figcol"><div class="plate"><img src="${IMG[f.img]}" alt="Lab image with numbered structures" id="figimg"></div>
@@ -2096,7 +2105,7 @@ function renderID(replay){
   <div class="anscol"><div class="blanks">${f.answers.map(a=>`<label class="blank" for="b${a.n}"><span class="num">${a.n}</span><span class="fld"><input id="b${a.n}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"><div class="fb" id="fb${a.n}"></div></span></label>`).join('')}</div>
   <div class="nav"><button class="btn primary" id="chk">Check</button><button class="btn" id="hint">Hint</button><button class="btn" id="rev">Show answers</button></div></div></div>
   <div class="nav idnav"><button class="btn" id="prev" ${fig.i?'':'disabled'}>Back</button><span class="spacer"></span><button class="btn" id="nxt">Next figure</button></div></div>`;
-  wireFlag(); $('#restart').onclick=()=>startID(true);
+  wireFlag(); wireIdChips(); $('#restart').onclick=()=>startID(true);
   $('#figimg').onclick=()=>{$('#zimg').src=IMG[f.img];$('#zoom').hidden=false};
   const ins=f.answers.map(a=>$('#b'+a.n));
   f.answers.forEach((a,k)=>{const el=ins[k];if(fig.inputs[a.n])el.value=fig.inputs[a.n];el.addEventListener('input',()=>{fig.inputs[a.n]=el.value;saveID()})});
