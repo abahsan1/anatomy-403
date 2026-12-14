@@ -505,10 +505,12 @@ html:not(.intro):not(.intro-fly) #intro{display:none}
   const NAMES={"exam-1":"MSK","exam-2":"Neuro","exam-3":"Cardio","exam-4":"GI & Repro"};
   async function tally(){const c=A.counts&&await A.counts();const el=$("tally");if(!c){el.hidden=true;return}
     const fmt=n=>Number(n).toLocaleString();
-    const per=Object.entries(c.byExam||{}).sort().map(([k,v])=>`${NAMES[k]||k} ${fmt(v.n)}`).join(", ");
+    const est=c.est||0,per=Object.entries(c.byExam||{}).sort().map(([k,v])=>`${NAMES[k]||k} ${fmt((v.n||0)+(v.e||0))}`).join(", ");
     const since=c.since?new Date(c.since).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"";
-    el.innerHTML=`<div class="stat"><b>${fmt(c.total)}</b><span>questions answered${since?" since "+esc(since):""}</span></div>`+
-      (c.total?`<div class="stat"><b>${Math.round(c.correct/c.total*100)}%</b><span>right on the first try</span></div>`:"")+
+    el.innerHTML=(est?`<div class="stat"><b>${fmt(c.total+est)}</b><span>questions answered in all</span></div>`:"")+
+      `<div class="stat"><b>${fmt(c.total)}</b><span>${est?"tracked ":"questions answered "}${since?"since "+esc(since):""}</span></div>`+
+      (c.total?`<div class="stat"><b>${Math.round(c.correct/c.total*100)}%</b><span>right on the first try${est?" (tracked)":""}</span></div>`:"")+
+      (est?`<p class="sub" style="flex-basis:100%;margin:0">Includes an estimated ${fmt(est)} from before tracking: every Exam 4 multiple-choice question once.</p>`:"")+
       (per?`<p class="sub" style="flex-basis:100%;margin:0">${esc(per)}</p>`:"");
     el.hidden=false}
   if(!A){show("offline");$("acct-out").hidden=false;return}

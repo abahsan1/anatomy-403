@@ -3,7 +3,8 @@
 // progress by the account's id, so nobody can read or write someone else's progress.
 // GET  /api/progress  -> { data: { storageKey: value }, at }
 // PUT  /api/progress  body { data: { storageKey: value }, at }  merges the keys in.
-// GET  /api/progress?counts=1  -> { total, correct, byExam: { "exam-4": { n, r } }, since }  answers attempted
+// GET  /api/progress?counts=1  -> { total, correct, est, byExam: { "exam-4": { n, r, e } }, since }  answers attempted
+//   (est and e: an estimate of answers from before counting began, kept apart so the share right uses tracked answers only)
 // POST /api/progress  body { add: [{ exam: "exam-4", n, r }] }  adds first-try answers (n tried, r right)
 import { neon } from "@neondatabase/serverless";
 
@@ -28,7 +29,7 @@ const init = () => (ready ??= sql`
     by_exam jsonb NOT NULL DEFAULT '{}'::jsonb,
     since timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now()
-  )`));
+  )`).then(() => sql`ALTER TABLE answer_counts ADD COLUMN IF NOT EXISTS est bigint NOT NULL DEFAULT 0`));
 const EXAM = /^exam-[1-9]$/;
 
 // who is asking: the account id from a valid Supabase token, or null
@@ -49,9 +50,9 @@ export default async function handler(req, res) {
     const code = "user:" + id;
     await init();
     if (req.method === "GET" && req.query.counts) {
-      const rows = await sql`SELECT total, correct, by_exam, since FROM answer_counts WHERE code = ${code}`;
+      const rows = await sql`SELECT total, correct, est, by_exam, since FROM answer_counts WHERE code = ${code}`;
       const r = rows[0];
-      return res.status(200).json(r ? { total: Number(r.total), correct: Number(r.correct), byExam: r.by_exam, since: r.since } : { total: 0, correct: 0, byExam: {}, since: null });
+      return res.status(200).json(r ? { total: Number(r.total), correct: Number(r.correct), est: Number(r.est), byExam: r.by_exam, since: r.since } : { total: 0, correct: 0, est: 0, byExam: {}, since: null });
     }
     if (req.method === "POST") {
       const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
@@ -71,7 +72,7 @@ export default async function handler(req, res) {
           ON CONFLICT (code) DO UPDATE SET
             total = answer_counts.total + EXCLUDED.total,
             correct = answer_counts.correct + EXCLUDED.correct,
-            by_exam = answer_counts.by_exam || jsonb_build_object(${exam}::text, jsonb_build_object(
+            by_exam = answer_counts.by_exam || jsonb_build_object(${exam}::text, COALESCE(answer_counts.by_exam -> ${exam}::text, '{}'::jsonb) || jsonb_build_object(
               'n', COALESCE((answer_counts.by_exam -> ${exam}::text ->> 'n')::bigint, 0) + ${n}::bigint,
               'r', COALESCE((answer_counts.by_exam -> ${exam}::text ->> 'r')::bigint, 0) + ${r}::bigint)),
             updated_at = now()`;
