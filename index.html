@@ -506,7 +506,7 @@ html:not(.intro):not(.intro-fly) #intro{display:none}
   async function tally(){const c=A.counts&&await A.counts();const el=$("tally");if(!c){el.hidden=true;return}
     const fmt=n=>Number(n).toLocaleString();
     const per=Object.entries(c.byExam||{}).sort().map(([k,v])=>`${NAMES[k]||k} ${fmt(v.n)}`).join(", ");
-    const since=c.since?new Date(c.since).toLocaleDateString(undefined,{month:"short",day:"numeric"}):"";
+    const since=c.since?new Date(c.since).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"";
     el.innerHTML=`<div class="stat"><b>${fmt(c.total)}</b><span>questions answered${since?" since "+esc(since):""}</span></div>`+
       (c.total?`<div class="stat"><b>${Math.round(c.correct/c.total*100)}%</b><span>right on the first try</span></div>`:"")+
       (per?`<p class="sub" style="flex-basis:100%;margin:0">${esc(per)}</p>`:"");
